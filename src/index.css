@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+@import "@fontsource/dancing-script/600.css";
+@import "@fontsource/dancing-script/700.css";
+
+:root {
+  --bg-canvas: #faf5f0;
+  --bg-blush: #f3e6dd;
+  --bg-latte: #d7bba8;
+  --bg-forest: #316b4e;
+  --bg-forest-dark: #25523b;
+  --chart-taupe: #bfa08e;
+  --chart-sand: #dbc4b4;
+  --chart-mint: #a9d6be;
+  --border-warm: #cbb8ac;
+  --border-strong: #6e5d53;
+  --text-primary: #1f1a17;
+  --text-muted: #6b5b52;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-script {
+  font-family: 'Dancing Script', cursive;
+}
+
+.gio-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.gio-blush-box {
+  background-color: var(--bg-blush);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+
+.gio-latte-header {
+  background-color: var(--bg-latte);
+  color: var(--text-primary);
+  font-weight: 700;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.gio-forest-header {
+  background-color: var(--bg-forest);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.gio-pill {
+  background-color: #ebe6e2;
+  color: var(--text-primary);
+  border-radius: 9999px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbb8ac;
+  border-radius: 999px;
+}
+
