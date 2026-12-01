@@ -3,13 +3,16 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "cap:sync": "npm run build && npx cap sync android",
-    "android:apk": "cd android && .\\gradlew.bat assembleRelease"
+    "android:apk": "cd android && .\\gradlew.bat assembleRelease",
+    "desktop:build": "npm run build && electron-builder --win nsis --publish never",
+    "desktop:build:local": "npm run build && electron-builder --win nsis --publish never -c.win.signAndEditExecutable=false"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
@@ -17,6 +20,7 @@
     "@capacitor/status-bar": "^6.0.2",
     "@fontsource/dancing-script": "^5.1.1",
     "@fontsource/poppins": "^5.1.1",
+    "electron-updater": "^6.3.9",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
@@ -27,10 +31,51 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.6.3",
     "vite": "^6.0.0",
     "vitest": "^2.1.8"
+  },
+  "build": {
+    "appId": "com.bizleerav.gioplanner",
+    "productName": "Gio Planner",
+    "directories": {
+      "output": "dist-electron",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "BizleeRav",
+        "repo": "Project-Financial-Tracker"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "GioPlanner-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Gio Planner",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    }
   }
 }
-

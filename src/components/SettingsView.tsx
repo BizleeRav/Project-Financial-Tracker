@@ -5,6 +5,7 @@ import {
   Plus,
   RefreshCw,
   RotateCcw,
+  RotateCw,
   Smartphone,
   Sparkles,
   Trash2,
@@ -25,7 +26,10 @@ import { exportStateToJson } from '../utils/storage';
 import {
   type UpdateCheckResult,
   checkForGitHubUpdate,
-  downloadAndInstallApk,
+  getPlatformLabel,
+  getRuntimePlatform,
+  installDownloadedDesktopUpdate,
+  performAppUpdate,
 } from '../utils/updater';
 
 interface SettingsViewProps {
@@ -55,7 +59,10 @@ export function SettingsView({
     null
   );
   const [downloadPct, setDownloadPct] = useState<number | null>(null);
+  const [readyDesktopRestart, setReadyDesktopRestart] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const runtimePlatform = getRuntimePlatform();
 
   const handleAddCategory = (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,28 +106,33 @@ export function SettingsView({
     setCheckingUpdate(false);
   };
 
-  const handleDownloadApk = async () => {
-    if (!updateResult?.apkUrl) {
-      if (updateResult?.htmlUrl) {
-        window.open(updateResult.htmlUrl, '_blank', 'noopener,noreferrer');
-      }
+  const handleDownloadUpdate = async () => {
+    if (readyDesktopRestart) {
+      await installDownloadedDesktopUpdate();
       return;
     }
+    if (!updateResult) return;
+
     setDownloadPct(0);
     try {
-      const res = await downloadAndInstallApk(
-        updateResult.apkUrl,
-        updateResult.apkName || `GioPlanner-v${updateResult.latestVersion}.apk`,
-        (ev) => setDownloadPct(ev.progress)
+      const res = await performAppUpdate(updateResult, (ev) =>
+        setDownloadPct(ev.progress)
       );
-      if (res.needsPermission) {
+      if (res.readyToInstall) {
+        setReadyDesktopRestart(true);
+        setFeedback('Update siap dipasang. Klik "Restart & Pasang".');
+      } else if (res.needsPermission) {
         setFeedback(
-          'Aktifkan izin "Install aplikasi tidak dikenal" lalu tekan Download & Install lagi.'
+          'Aktifkan izin "Install aplikasi tidak dikenal" lalu tekan tombol Download & Install lagi.'
         );
+      } else if (res.openedBrowser) {
+        setFeedback('Link download rilis dibuka di browser.');
+      } else if (res.message) {
+        setFeedback(res.message);
       }
     } catch (err) {
       setFeedback(
-        err instanceof Error ? err.message : 'Gagal mengunduh update APK.'
+        err instanceof Error ? err.message : 'Gagal mengunduh update.'
       );
     } finally {
       setDownloadPct(null);
@@ -254,7 +266,7 @@ export function SettingsView({
             <li>
               <strong>Centang Tagihan & Goal Tracker:</strong> Centang tagihan
               saat sudah dibayar agar masuk ke hitungan aktual, dan pantau
-              tabungan impian di tab <em>Goal</em>.
+              tabungan impian di tab <em>Goal Tracker</em>.
             </li>
           </ol>
         </div>
@@ -272,7 +284,7 @@ export function SettingsView({
               </span>
             </div>
             <span className="text-xs font-semibold bg-white/70 px-2 py-0.5 rounded-md border border-[#6E5D53]/40">
-              v{APP_VERSION}
+              v{APP_VERSION} • {getPlatformLabel(runtimePlatform)}
             </span>
           </div>
 
@@ -319,7 +331,9 @@ export function SettingsView({
               <RefreshCw
                 className={`w-4 h-4 ${checkingUpdate ? 'animate-spin' : ''}`}
               />
-              {checkingUpdate ? 'Memeriksa Rilis GitHub...' : 'Cek Update Sekarang'}
+              {checkingUpdate
+                ? 'Memeriksa Rilis GitHub...'
+                : 'Cek Update Sekarang'}
             </button>
 
             {updateResult && (
@@ -332,8 +346,9 @@ export function SettingsView({
                 )}
                 {updateResult.status === 'no_release' && (
                   <p className="text-[#4A3F39]">
-                    Belum ada rilis APK di GitHub Releases. Buat tag rilis
-                    (mis. <code>v1.0.1</code>) untuk memicu update otomatis.
+                    Belum ada rilis di GitHub Releases. Buat tag rilis (mis.{' '}
+                    <code>v1.0.1</code>) untuk memicu update otomatis di Android
+                    & Laptop.
                   </p>
                 )}
                 {updateResult.status === 'error' && (
@@ -348,14 +363,23 @@ export function SettingsView({
                     </p>
                     <button
                       type="button"
-                      onClick={handleDownloadApk}
+                      onClick={handleDownloadUpdate}
                       disabled={downloadPct !== null}
                       className="inline-flex items-center gap-1.5 bg-[#316B4E] text-white font-semibold px-3 py-2 rounded-lg"
                     >
-                      <Download className="w-3.5 h-3.5" />
-                      {downloadPct !== null
-                        ? `Mengunduh ${downloadPct}%`
-                        : 'Download & Install Update'}
+                      {readyDesktopRestart ? (
+                        <>
+                          <RotateCw className="w-3.5 h-3.5" />
+                          Restart & Pasang
+                        </>
+                      ) : (
+                        <>
+                          <Download className="w-3.5 h-3.5" />
+                          {downloadPct !== null
+                            ? `Mengunduh ${downloadPct}%`
+                            : 'Download & Install Update'}
+                        </>
+                      )}
                     </button>
                   </div>
                 )}
@@ -383,7 +407,7 @@ export function SettingsView({
               </div>
               <p className="text-[11px] text-[#6B5B52]">
                 Data keuangan disimpan 100% lokal di perangkat ini sehingga
-                setiap HP/device punya catatan masing-masing.
+                setiap HP maupun Laptop punya catatan masing-masing.
               </p>
               <div>
                 <label className="block text-[11px] font-semibold mb-1">
@@ -395,7 +419,7 @@ export function SettingsView({
                   onChange={(e) =>
                     onUpdateProfile({ ownerName: e.target.value })
                   }
-                  placeholder="Contoh: HP Axel"
+                  placeholder="Contoh: Laptop Kerja / HP Axel"
                   className="w-full bg-white border border-[#CBB8AC] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#316B4E]"
                 />
               </div>
@@ -472,4 +496,3 @@ export function SettingsView({
     </div>
   );
 }
-
