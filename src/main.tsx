@@ -8,7 +8,7 @@ if (
   'serviceWorker' in navigator &&
   window.location.protocol.startsWith('http') &&
   !Capacitor.isNativePlatform() &&
-  !window.gioDesktop?.isElectron
+  !window.monetaDesktop?.isElectron
 ) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => undefined);

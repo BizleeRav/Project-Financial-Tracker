@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.bizleerav.gioplanner',
-  appName: 'Gio Planner',
+  appId: 'com.bizleerav.moneta',
+  appName: 'Moneta',
   webDir: 'dist',
   android: {
     backgroundColor: '#FAF5F0',
@@ -11,4 +11,3 @@ const config: CapacitorConfig = {
 };
 
 export default config;
-

@@ -1,7 +1,7 @@
 {
-  "name": "Gio Planner — Financial Tracker",
-  "short_name": "Gio Planner",
-  "description": "Aplikasi pencatat keuangan pribadi & Goal Tracker bergaya Gio Planner.",
+  "name": "Moneta — Financial Tracker",
+  "short_name": "Moneta",
+  "description": "Aplikasi pencatat keuangan pribadi & Goal Tracker yang rapi, simpel, dan elegan.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -22,4 +22,3 @@
     }
   ]
 }
-

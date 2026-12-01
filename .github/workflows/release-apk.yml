@@ -1,4 +1,4 @@
-name: Build & Release Gio Planner (Android + Windows)
+name: Build & Release Moneta (Android + Windows)
 
 on:
   push:
@@ -86,17 +86,17 @@ jobs:
           chmod +x gradlew
           if [[ "${{ steps.sign.outputs.signed }}" == "true" ]]; then
             ./gradlew assembleRelease -PversionName="${{ needs.meta.outputs.version }}" -PversionCode="${{ needs.meta.outputs.version_code }}"
-            cp app/build/outputs/apk/release/app-release.apk "../GioPlanner-v${{ needs.meta.outputs.version }}.apk"
+            cp app/build/outputs/apk/release/app-release.apk "../Moneta-v${{ needs.meta.outputs.version }}.apk"
           else
             ./gradlew assembleDebug -PversionName="${{ needs.meta.outputs.version }}" -PversionCode="${{ needs.meta.outputs.version_code }}"
-            cp app/build/outputs/apk/debug/app-debug.apk "../GioPlanner-v${{ needs.meta.outputs.version }}-debug.apk"
+            cp app/build/outputs/apk/debug/app-debug.apk "../Moneta-v${{ needs.meta.outputs.version }}-debug.apk"
           fi
 
       - name: Upload Android artifact
         uses: actions/upload-artifact@v4
         with:
           name: android-apk
-          path: GioPlanner-*.apk
+          path: Moneta-*.apk
 
   build-windows:
     needs: meta
@@ -148,9 +148,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.meta.outputs.tag }}
-          name: Gio Planner ${{ needs.meta.outputs.tag }}
+          name: Moneta ${{ needs.meta.outputs.tag }}
           body: |
-            Update Gio Planner versi ${{ needs.meta.outputs.version }} untuk Android & Windows Desktop.
+            Update Moneta versi ${{ needs.meta.outputs.version }} untuk Android & Windows Desktop.
             Aplikasi di masing-masing HP maupun Laptop akan mendeteksi pembaruan ini secara otomatis.
           files: |
             release-artifacts/android-apk/*

@@ -1,4 +1,4 @@
-package com.bizleerav.gioplanner;
+package com.bizleerav.moneta;
 
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
@@ -10,3 +10,4 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
     }
 }
+

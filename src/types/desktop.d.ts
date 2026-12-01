@@ -13,7 +13,7 @@ export interface DesktopUpdateEvent {
   message?: string;
 }
 
-export interface GioDesktopBridge {
+export interface MonetaDesktopBridge {
   isElectron: boolean;
   platform: string;
   getVersion: () => Promise<string>;
@@ -32,9 +32,8 @@ export interface GioDesktopBridge {
 
 declare global {
   interface Window {
-    gioDesktop?: GioDesktopBridge;
+    monetaDesktop?: MonetaDesktopBridge;
   }
 }
 
 export {};
-

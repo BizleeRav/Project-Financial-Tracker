@@ -1,12 +1,12 @@
 import { createDefaultState } from '../constants/defaults';
 import type { AppState, DeviceProfile } from '../types/finance';
 
-const DB_NAME = 'gio_planner_device_db';
+const DB_NAME = 'moneta_device_db';
 const DB_VERSION = 1;
 const STORE_NAME = 'app_state';
 const STATE_KEY = 'primary';
-const DEVICE_ID_LS_KEY = 'gio_planner_device_id';
-const BACKUP_LS_KEY = 'gio_planner_state_fallback';
+const DEVICE_ID_LS_KEY = 'moneta_device_id';
+const BACKUP_LS_KEY = 'moneta_state_fallback';
 
 export function getOrCreateDeviceId(): string {
   try {
@@ -21,11 +21,11 @@ export function getOrCreateDeviceId(): string {
     const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0'))
       .join('')
       .toUpperCase();
-    const id = `GP-${hex}`;
+    const id = `MN-${hex}`;
     localStorage.setItem(DEVICE_ID_LS_KEY, id);
     return id;
   } catch {
-    return `GP-${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
+    return `MN-${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
   }
 }
 
@@ -129,7 +129,7 @@ export function exportStateToJson(state: AppState): string {
   return JSON.stringify(
     {
       exportedAt: new Date().toISOString(),
-      app: 'Gio Planner',
+      app: 'Moneta',
       data: state,
     },
     null,
@@ -148,7 +148,7 @@ export function importStateFromJson(
       : parsed;
 
   if (!isValidAppState(candidate)) {
-    throw new Error('Format file backup tidak valid untuk Gio Planner.');
+    throw new Error('Format file backup tidak valid untuk Moneta.');
   }
 
   return {

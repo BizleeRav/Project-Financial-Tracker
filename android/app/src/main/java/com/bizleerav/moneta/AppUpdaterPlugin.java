@@ -1,4 +1,4 @@
-package com.bizleerav.gioplanner;
+package com.bizleerav.moneta;
 
 import android.content.Context;
 import android.content.Intent;
@@ -51,7 +51,7 @@ public class AppUpdaterPlugin extends Plugin {
     @PluginMethod
     public void downloadAndInstall(PluginCall call) {
         String urlString = call.getString("url");
-        String rawFileName = call.getString("fileName", "GioPlanner-update.apk");
+        String rawFileName = call.getString("fileName", "Moneta-update.apk");
 
         if (urlString == null || !isAllowedUpdateUrl(urlString)) {
             call.reject("Invalid update URL");

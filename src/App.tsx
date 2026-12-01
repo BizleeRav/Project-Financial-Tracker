@@ -101,7 +101,7 @@ export function App() {
       <div className="min-h-screen bg-[#FAF5F0] flex items-center justify-center">
         <div className="text-center space-y-2">
           <div className="font-script text-4xl font-bold text-[#1F1A17]">
-            Gio Planner
+            Moneta
           </div>
           <p className="text-xs text-[#6B5B52]">Memuat catatan perangkat...</p>
         </div>
@@ -301,11 +301,11 @@ export function App() {
         <div className="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[#D7BBA8] border border-[#6E5D53] flex items-center justify-center font-script text-lg font-bold text-[#1F1A17]">
-              G
+              M
             </div>
             <div>
               <div className="text-sm font-bold leading-tight text-[#1F1A17]">
-                Gio Planner
+                Moneta
               </div>
               <div className="text-[10px] text-[#6B5B52] leading-tight">
                 {state.profile.ownerName

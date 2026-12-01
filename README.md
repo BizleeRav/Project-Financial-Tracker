@@ -1,8 +1,8 @@
-# Gio Planner — Financial Tracker App (Android, Windows Laptop & Web PWA)
+# Moneta — Financial Tracker App (Android, Windows Laptop & Web PWA)
 
-Aplikasi keuangan offline-first untuk **HP Android**, **Laptop Windows (`.exe`)**, maupun **Browser / PWA** yang mereplikasi template **Gio Planner (Budget Planner & Goal Tracker)** dengan tampilan rapi, simpel, dan elegan.
+Aplikasi pelacak keuangan pribadi offline-first untuk **HP Android**, **Laptop Windows (`.exe`)**, maupun **Browser / PWA** dengan tampilan rapi, simpel, dan elegan.
 
-## Fitur Utama (Sesuai Template Gio Planner)
+## Fitur Utama
 
 1. **Dashboard Bulanan (`Periode Anggaran` & `Sisa Anggaran`)**
    - Pilih Bulan & Tahun, ringkasan KPI atas (**Pemasukan**, **Pengeluaran**, **Tagihan**, **Tabungan**).
@@ -12,7 +12,7 @@ Aplikasi keuangan offline-first untuk **HP Android**, **Laptop Windows (`.exe`)*
    - **Peringkat Pengeluaran** & **Peringkat Tagihan** terurut otomatis dari nominal terbesar.
    - Grafik **Perencanaan dan Aktualisasi** serta **Penggunaan Uang**.
 2. **Transaksi (`Tabungan`, `Tagihan`, `Pengeluaran`, `Pemasukan`)**
-   - Tabel bergaya Gio Planner lengkap dengan persentase ketercapaian, dropdown kategori, serta checkbox **Tagihan** interaktif.
+   - Tabel rapi lengkap dengan persentase ketercapaian, dropdown kategori, serta checkbox **Tagihan** interaktif.
    - Pencarian transaksi, filter kategori, dan tombol cepat **+** untuk pencatatan harian.
 3. **BONUS! Goal Tracker**
    - Catat target tabungan (mis. Laptop, Dana Darurat) lengkap dengan foto barang, tabel setoran kumulatif (`Tanggal`, `Jumlah`, `Total`, `Kekurangan`), dan meteran progres vertikal berwarna forest green.

@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('gioDesktop', {
+contextBridge.exposeInMainWorld('monetaDesktop', {
   isElectron: true,
   platform: process.platform,
   getVersion: () => ipcRenderer.invoke('desktop:get-version'),

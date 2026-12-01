@@ -1,4 +1,4 @@
-name: Deploy Gio Planner PWA (GitHub Pages)
+name: Deploy Moneta PWA (GitHub Pages)
 
 on:
   push:

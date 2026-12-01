@@ -42,7 +42,7 @@ export interface UpdateCheckResult {
 }
 
 export function getRuntimePlatform(): RuntimePlatform {
-  if (typeof window !== 'undefined' && window.gioDesktop?.isElectron) {
+  if (typeof window !== 'undefined' && window.monetaDesktop?.isElectron) {
     return 'desktop';
   }
   if (Capacitor.isNativePlatform()) {
@@ -78,9 +78,9 @@ export function compareVersions(a: string, b: string): number {
 
 export async function getInstalledVersion(): Promise<string> {
   const platform = getRuntimePlatform();
-  if (platform === 'desktop' && window.gioDesktop) {
+  if (platform === 'desktop' && window.monetaDesktop) {
     try {
-      const ver = await window.gioDesktop.getVersion();
+      const ver = await window.monetaDesktop.getVersion();
       if (ver) return ver;
     } catch {
       // Fallback
@@ -186,8 +186,8 @@ export async function checkForGitHubUpdate(): Promise<UpdateCheckResult> {
       assetName:
         matchedAsset?.name ??
         (platform === 'desktop'
-          ? `GioPlanner-Setup-${latestVersion}.exe`
-          : `GioPlanner-v${latestVersion}.apk`),
+          ? `Moneta-Setup-${latestVersion}.exe`
+          : `Moneta-v${latestVersion}.apk`),
       apkUrl: apkAsset?.browser_download_url ?? null,
       exeUrl: exeAsset?.browser_download_url ?? null,
       htmlUrl:
@@ -228,8 +228,8 @@ export async function performAppUpdate(
 ): Promise<PerformUpdateOutcome> {
   const platform = getRuntimePlatform();
 
-  if (platform === 'desktop' && window.gioDesktop) {
-    const bridge = window.gioDesktop;
+  if (platform === 'desktop' && window.monetaDesktop) {
+    const bridge = window.monetaDesktop;
     let unsub: (() => void) | undefined = undefined;
 
     try {
@@ -304,7 +304,7 @@ export async function performAppUpdate(
       return await NativeAppUpdater.downloadAndInstall({
         url: update.assetUrl,
         fileName:
-          update.assetName || `GioPlanner-v${update.latestVersion}.apk`,
+          update.assetName || `Moneta-v${update.latestVersion}.apk`,
       });
     } finally {
       if (handle) {
@@ -318,7 +318,7 @@ export async function performAppUpdate(
 }
 
 export async function installDownloadedDesktopUpdate(): Promise<void> {
-  if (window.gioDesktop?.isElectron) {
-    await window.gioDesktop.installUpdate();
+  if (window.monetaDesktop?.isElectron) {
+    await window.monetaDesktop.installUpdate();
   }
 }

@@ -1,5 +1,5 @@
 {
-  "name": "gio-planner-app",
+  "name": "moneta-financial-tracker",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -39,8 +39,8 @@
     "vitest": "^2.1.8"
   },
   "build": {
-    "appId": "com.bizleerav.gioplanner",
-    "productName": "Gio Planner",
+    "appId": "com.bizleerav.moneta",
+    "productName": "Moneta",
     "directories": {
       "output": "dist-electron",
       "buildResources": "build"
@@ -66,14 +66,14 @@
         }
       ],
       "icon": "build/icon.ico",
-      "artifactName": "GioPlanner-Setup-${version}.${ext}"
+      "artifactName": "Moneta-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Gio Planner",
+      "shortcutName": "Moneta",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico"
     }

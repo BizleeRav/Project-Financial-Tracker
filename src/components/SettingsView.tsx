@@ -146,7 +146,7 @@ export function SettingsView({
     const a = document.createElement('a');
     const dateStamp = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = `gio-planner-backup-${dateStamp}.json`;
+    a.download = `moneta-backup-${dateStamp}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setFeedback('File backup JSON berhasil diunduh.');
@@ -453,11 +453,11 @@ export function SettingsView({
                 onClick={() => {
                   if (
                     window.confirm(
-                      'Muat contoh data Gio Planner (Juli 2026 & Laptop ROG)? Data saat ini akan diganti.'
+                      'Muat contoh data Moneta (Juli 2026 & Laptop ROG)? Data saat ini akan diganti.'
                     )
                   ) {
                     onLoadSampleData();
-                    setFeedback('Contoh data Gio Planner (Juli 2026) dimuat.');
+                    setFeedback('Contoh data Moneta (Juli 2026) dimuat.');
                   }
                 }}
                 className="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-[#FAF5F0] border border-[#CBB8AC] font-semibold py-2 px-3 rounded-xl transition"

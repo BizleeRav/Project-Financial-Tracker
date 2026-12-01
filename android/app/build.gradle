@@ -34,10 +34,10 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace "com.bizleerav.gioplanner"
+    namespace "com.bizleerav.moneta"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.bizleerav.gioplanner"
+        applicationId "com.bizleerav.moneta"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode project.hasProperty('versionCode') ? project.property('versionCode').toInteger() : 1

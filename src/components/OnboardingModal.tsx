@@ -14,10 +14,10 @@ export function OnboardingModal({ deviceId, onChoose }: OnboardingModalProps) {
       <div className="bg-[#FAF5F0] border border-[#6E5D53] rounded-2xl max-w-md w-full overflow-hidden shadow-xl">
         <div className="bg-[#D7BBA8] border-b border-[#6E5D53] px-5 py-4 text-center">
           <div className="font-script text-3xl font-bold text-[#1F1A17]">
-            Gio Planner
+            Moneta
           </div>
           <p className="text-xs text-[#3F342E] mt-0.5">
-            Sistem Keuangan Anti Ribet • Data Lokal per Perangkat
+            Pelacak Keuangan Pribadi • Data Lokal per Perangkat
           </p>
         </div>
 
@@ -57,7 +57,7 @@ export function OnboardingModal({ deviceId, onChoose }: OnboardingModalProps) {
               className="w-full bg-[#F3E6DD] hover:bg-[#ead7ca] text-[#1F1A17] border border-[#6E5D53] font-semibold text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition"
             >
               <Sparkles className="w-4 h-4 text-[#316B4E]" />
-              Lihat Contoh Gio Planner (Juli 2026)
+              Lihat Contoh Data (Juli 2026)
             </button>
           </div>
         </div>

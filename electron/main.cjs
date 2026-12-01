@@ -21,7 +21,7 @@ function createWindow() {
     backgroundColor: '#FAF5F0',
     autoHideMenuBar: true,
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
-    title: 'Gio Planner — Financial Tracker',
+    title: 'Moneta — Financial Tracker',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
