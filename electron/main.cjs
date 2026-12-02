@@ -118,7 +118,15 @@ ipcMain.handle('desktop:download-update', async () => {
 });
 
 ipcMain.handle('desktop:install-update', () => {
-  autoUpdater.quitAndInstall(false, true);
+  setImmediate(() => {
+    app.removeAllListeners('window-all-closed');
+    for (const win of BrowserWindow.getAllWindows()) {
+      win.removeAllListeners('close');
+      win.destroy();
+    }
+    autoUpdater.quitAndInstall(true, true);
+  });
+  return { installing: true };
 });
 
 const gotLock = app.requestSingleInstanceLock();
