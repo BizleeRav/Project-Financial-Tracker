@@ -127,9 +127,11 @@ jobs:
           npm version $v --no-git-tag-version --allow-same-version
 
       - name: Build Windows NSIS installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
         run: |
           npm run build
-          npx electron-builder --win nsis --publish never -c.generateUpdatesFilesForAllChannels=true
+          npx electron-builder --win nsis --publish never
 
       - name: Ensure latest.yml exists for electron-updater
         shell: pwsh
