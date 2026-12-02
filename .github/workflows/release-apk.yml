@@ -143,17 +143,17 @@ jobs:
             $sha = [Convert]::ToBase64String([System.Security.Cryptography.SHA512]::Create().ComputeHash($bytes))
             $size = (Get-Item $exePath).Length
             $date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
-            $ymlContent = @"
-version: $v
-files:
-  - url: $exeName
-    sha512: $sha
-    size: $size
-path: $exeName
-sha512: $sha
-releaseDate: '$date'
-"@
-            [System.IO.File]::WriteAllText($yml, $ymlContent, (New-Object System.Text.UTF8Encoding($false)))
+            $lines = @(
+              "version: $v"
+              "files:"
+              "  - url: $exeName"
+              "    sha512: $sha"
+              "    size: $size"
+              "path: $exeName"
+              "sha512: $sha"
+              "releaseDate: '$date'"
+            )
+            [System.IO.File]::WriteAllText($yml, ($lines -join "`n") + "`n", (New-Object System.Text.UTF8Encoding($false)))
           }
           Get-Content $yml
 
