@@ -1,7 +1,7 @@
 {
   "name": "moneta-financial-tracker",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
@@ -41,6 +41,7 @@
   "build": {
     "appId": "com.bizleerav.moneta",
     "productName": "Moneta",
+    "generateUpdatesFilesForAllChannels": true,
     "directories": {
       "output": "dist-electron",
       "buildResources": "build"

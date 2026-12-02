@@ -31,9 +31,14 @@ jobs:
             RAW_VER="${GITHUB_REF_NAME#v}"
           fi
           CLEAN_VER="${RAW_VER#v}"
+          IFS='.' read -r MAJOR MINOR PATCH <<< "${CLEAN_VER}"
+          MAJOR="${MAJOR:-1}"
+          MINOR="${MINOR:-0}"
+          PATCH="${PATCH:-0}"
+          VERSION_CODE=$(( 10#${MAJOR} * 10000 + 10#${MINOR} * 100 + 10#${PATCH} ))
           echo "version=${CLEAN_VER}" >> "$GITHUB_OUTPUT"
           echo "tag=v${CLEAN_VER}" >> "$GITHUB_OUTPUT"
-          echo "version_code=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
 
   build-android:
     needs: meta
@@ -119,12 +124,38 @@ jobs:
         run: |
           $v = "${{ needs.meta.outputs.version }}"
           (Get-Content src/constants/defaults.ts) -replace "export const APP_VERSION = '.*';", "export const APP_VERSION = '$v';" | Set-Content src/constants/defaults.ts
-          npm version $v --no-git-tag-version
+          npm version $v --no-git-tag-version --allow-same-version
 
       - name: Build Windows NSIS installer
         run: |
           npm run build
-          npx electron-builder --win nsis --publish never
+          npx electron-builder --win nsis --publish never -c.generateUpdatesFilesForAllChannels=true
+
+      - name: Ensure latest.yml exists for electron-updater
+        shell: pwsh
+        run: |
+          $v = "${{ needs.meta.outputs.version }}"
+          $yml = "dist-electron/latest.yml"
+          if (-not (Test-Path $yml)) {
+            $exeName = "Moneta-Setup-$v.exe"
+            $exePath = "dist-electron/$exeName"
+            $bytes = [System.IO.File]::ReadAllBytes($exePath)
+            $sha = [Convert]::ToBase64String([System.Security.Cryptography.SHA512]::Create().ComputeHash($bytes))
+            $size = (Get-Item $exePath).Length
+            $date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+            $ymlContent = @"
+version: $v
+files:
+  - url: $exeName
+    sha512: $sha
+    size: $size
+path: $exeName
+sha512: $sha
+releaseDate: '$date'
+"@
+            [System.IO.File]::WriteAllText($yml, $ymlContent, (New-Object System.Text.UTF8Encoding($false)))
+          }
+          Get-Content $yml
 
       - name: Upload Windows installer artifacts
         uses: actions/upload-artifact@v4
