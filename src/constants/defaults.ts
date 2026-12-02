@@ -6,7 +6,7 @@ import type {
   MonthPeriodData,
 } from '../types/finance';
 
-export const APP_VERSION = '1.0.1';
+export const APP_VERSION = '1.0.2';
 export const GITHUB_OWNER = 'BizleeRav';
 export const GITHUB_REPO = 'Project-Financial-Tracker';
 

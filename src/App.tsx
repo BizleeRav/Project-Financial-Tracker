@@ -376,7 +376,7 @@ export function App() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 pt-3.5 space-y-3.5">
         {pendingUpdate && (
           <UpdateBanner
             update={pendingUpdate}
@@ -390,21 +390,19 @@ export function App() {
             year={currentPeriod.year}
             summary={summary}
             onShiftMonth={handleShiftMonth}
+            onSelectPeriod={handleSelectPeriod}
           />
         )}
 
         {activeTab === 'dashboard' && (
           <DashboardView
             period={currentPeriod}
-            categories={state.categories}
             summary={summary}
-            onSelectPeriod={handleSelectPeriod}
             onUpdatePlan={handleUpdatePlan}
-            onUpsertTransaction={handleUpsertTransaction}
-            onDeleteTransaction={handleDeleteTransaction}
-            onUpsertBill={handleUpsertBill}
-            onToggleBill={handleToggleBill}
-            onDeleteBill={handleDeleteBill}
+            onNavigateToTransactions={(tab) => {
+              if (tab) setLedgerTab(tab);
+              setActiveTab('transaksi');
+            }}
           />
         )}
 

@@ -61,29 +61,29 @@ export function PlanningActualChart({ summary }: ChartsProps) {
   };
 
   return (
-    <div className="moneta-card p-4 sm:p-5 flex flex-col justify-between">
-      <div className="flex items-center justify-between gap-2 mb-4">
+    <div className="moneta-card p-4 h-full flex flex-col justify-between">
+      <div className="flex items-center justify-between gap-2 mb-3">
         <div>
           <h3 className="text-sm font-bold text-[var(--text-primary)]">
-            Perencanaan & Aktualisasi
+            Rencana & Aktual
           </h3>
-          <p className="text-[11px] text-[var(--text-muted)]">
+          <p className="text-[10px] text-[var(--text-muted)]">
             Garis emas menandai target rencana
           </p>
         </div>
-        <div className="flex items-center gap-3 text-[11px] font-medium text-[var(--text-secondary)]">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-gold)] inline-block" />
+        <div className="flex items-center gap-2.5 text-[10px] font-semibold text-[var(--text-secondary)]">
+          <span className="flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-[var(--accent-gold)] inline-block" />
             Rencana
           </span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-emerald)] inline-block" />
+          <span className="flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-[var(--accent-emerald)] inline-block" />
             Actual
           </span>
         </div>
       </div>
 
-      <div className="space-y-3.5 my-auto">
+      <div className="space-y-2.5 my-auto">
         {rows.map((row) => {
           const rencanaPct = Math.min(100, (row.rencana / maxAxis) * 100);
           const actualPct = Math.min(100, (row.actual / maxAxis) * 100);
@@ -99,18 +99,18 @@ export function PlanningActualChart({ summary }: ChartsProps) {
               onMouseLeave={() => setHovered(null)}
               className="cursor-pointer group"
             >
-              <div className="flex items-center justify-between text-xs mb-1.5 gap-2">
-                <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center justify-between text-[11px] mb-1 gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
                   <span className="font-semibold text-[var(--text-primary)]">
                     {row.label}
                   </span>
                   {row.rencana > 0 && (
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--bg-subtle)] text-[var(--text-secondary)] tabular-nums">
+                    <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-[var(--bg-subtle)] text-[var(--text-secondary)] tabular-nums">
                       {formatPercent(ratioPct, 0)}
                     </span>
                   )}
                 </div>
-                <span className="text-[11px] text-[var(--text-secondary)] tabular-nums truncate">
+                <span className="text-[10px] text-[var(--text-secondary)] tabular-nums truncate">
                   {formatRupiah(row.rencana)} /{' '}
                   <strong className="text-[var(--text-primary)]">
                     {formatRupiah(row.actual)}
@@ -118,8 +118,7 @@ export function PlanningActualChart({ summary }: ChartsProps) {
                 </span>
               </div>
 
-              {/* Capsule Track with Target Marker */}
-              <div className="relative h-3.5 bg-[var(--bg-subtle)] rounded-full overflow-hidden">
+              <div className="relative h-2.5 bg-[var(--bg-subtle)] rounded-full overflow-hidden">
                 {row.rencana > 0 && (
                   <div
                     className="absolute inset-y-0 left-0 bg-[var(--accent-gold-soft)] rounded-full transition-all duration-500"
@@ -143,8 +142,7 @@ export function PlanningActualChart({ summary }: ChartsProps) {
         })}
       </div>
 
-      {/* X-Axis Scale */}
-      <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] tabular-nums mt-4 pt-2.5 border-t border-[var(--border-subtle)]">
+      <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] tabular-nums mt-3 pt-2 border-t border-[var(--border-subtle)]">
         {ticks.map((t, i) => (
           <span key={i}>{formatShortRp(t)}</span>
         ))}
@@ -165,7 +163,6 @@ export function MoneyUsageChart({ summary }: ChartsProps) {
           : 'var(--accent-slate)',
   }));
 
-  // Donut Ring SVG math
   const size = 180;
   const cx = size / 2;
   const cy = size / 2;
@@ -176,34 +173,34 @@ export function MoneyUsageChart({ summary }: ChartsProps) {
   let accumulatedFraction = 0;
 
   return (
-    <div className="moneta-card p-4 sm:p-5 flex flex-col justify-between">
-      <div className="flex items-center justify-between mb-3">
+    <div className="moneta-card p-4 h-full flex flex-col justify-between">
+      <div className="flex items-center justify-between mb-2">
         <div>
           <h3 className="text-sm font-bold text-[var(--text-primary)]">
             Penggunaan Uang
           </h3>
-          <p className="text-[11px] text-[var(--text-muted)]">
+          <p className="text-[10px] text-[var(--text-muted)]">
             Proporsi alokasi dana keluar
           </p>
         </div>
-        <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[var(--bg-subtle)] text-[var(--text-secondary)] tabular-nums">
+        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--bg-subtle)] text-[var(--text-secondary)] tabular-nums">
           {formatRupiah(total)}
         </span>
       </div>
 
       {total <= 0 ? (
-        <div className="flex flex-col items-center justify-center py-8 text-center">
-          <div className="w-28 h-28 rounded-full border-8 border-dashed border-[var(--border-strong)] flex items-center justify-center text-xs text-[var(--text-muted)]">
+        <div className="flex flex-col items-center justify-center py-6 text-center my-auto">
+          <div className="w-24 h-24 rounded-full border-8 border-dashed border-[var(--border-strong)] flex items-center justify-center text-[11px] text-[var(--text-muted)]">
             Kosong
           </div>
-          <p className="text-xs text-[var(--text-muted)] mt-3">
+          <p className="text-[11px] text-[var(--text-muted)] mt-2.5">
             Catat tabungan, pengeluaran, atau centang tagihan untuk melihat
             ringkasan.
           </p>
         </div>
       ) : (
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-5 my-auto">
-          <div className="relative w-40 h-40 shrink-0">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 my-auto">
+          <div className="relative w-32 h-32 shrink-0">
             <svg
               viewBox={`0 0 ${size} ${size}`}
               className="w-full h-full -rotate-90"
@@ -241,37 +238,37 @@ export function MoneyUsageChart({ summary }: ChartsProps) {
                 );
               })}
             </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
-              <span className="text-[10px] uppercase tracking-wider font-semibold text-[var(--text-muted)]">
-                Total Keluar
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-3">
+              <span className="text-[9px] uppercase tracking-wider font-semibold text-[var(--text-muted)]">
+                Keluar
               </span>
-              <span className="text-xs font-bold text-[var(--text-primary)] tabular-nums mt-0.5 truncate max-w-full">
+              <span className="text-[11px] font-bold text-[var(--text-primary)] tabular-nums truncate max-w-full">
                 {formatRupiah(total)}
               </span>
             </div>
           </div>
 
-          <div className="w-full sm:w-auto flex-1 space-y-2">
+          <div className="w-full sm:w-auto flex-1 space-y-1.5 min-w-0">
             {slices.map((slice) => (
               <div
                 key={slice.label}
-                className="flex items-center justify-between gap-3 bg-[var(--bg-subtle)]/60 border border-[var(--border-subtle)] rounded-xl px-3 py-2"
+                className="flex items-center justify-between gap-2 bg-[var(--bg-subtle)]/60 border border-[var(--border-subtle)] rounded-xl px-2.5 py-1.5"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className="w-3 h-3 rounded-full shrink-0"
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: slice.cssColor }}
                   />
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-[var(--text-primary)]">
+                    <div className="text-[11px] font-semibold text-[var(--text-primary)] truncate">
                       {slice.label}
                     </div>
-                    <div className="text-[11px] text-[var(--text-secondary)] tabular-nums truncate">
+                    <div className="text-[10px] text-[var(--text-secondary)] tabular-nums truncate">
                       {formatRupiah(slice.amount)}
                     </div>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-[var(--text-primary)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-2 py-0.5 rounded-full tabular-nums">
+                <span className="text-[10px] font-bold text-[var(--text-primary)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-1.5 py-0.5 rounded-full tabular-nums shrink-0">
                   {formatPercent(slice.percent, 1)}
                 </span>
               </div>
