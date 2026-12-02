@@ -213,7 +213,7 @@ export function calculatePeriodSummary(
         totalOutflowActual > 0
           ? (tabungan.totalActual / totalOutflowActual) * 100
           : 0,
-      color: '#BFA08E',
+      color: '#134E3A',
     },
     {
       label: 'Pengeluaran',
@@ -222,14 +222,14 @@ export function calculatePeriodSummary(
         totalOutflowActual > 0
           ? (pengeluaran.totalActual / totalOutflowActual) * 100
           : 0,
-      color: '#DBC4B4',
+      color: '#C59B5F',
     },
     {
       label: 'Tagihan',
       amount: tagihanActual,
       percent:
         totalOutflowActual > 0 ? (tagihanActual / totalOutflowActual) * 100 : 0,
-      color: '#A9D6BE',
+      color: '#5E8B7E',
     },
   ];
 

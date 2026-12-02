@@ -1,24 +1,60 @@
 @import "tailwindcss";
-@import "@fontsource/poppins/400.css";
-@import "@fontsource/poppins/500.css";
-@import "@fontsource/poppins/600.css";
-@import "@fontsource/poppins/700.css";
-@import "@fontsource/dancing-script/600.css";
-@import "@fontsource/dancing-script/700.css";
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/playfair-display/600.css";
+@import "@fontsource/playfair-display/700.css";
 
-:root {
-  --bg-canvas: #faf5f0;
-  --bg-blush: #f3e6dd;
-  --bg-latte: #d7bba8;
-  --bg-forest: #316b4e;
-  --bg-forest-dark: #25523b;
-  --chart-taupe: #bfa08e;
-  --chart-sand: #dbc4b4;
-  --chart-mint: #a9d6be;
-  --border-warm: #cbb8ac;
-  --border-strong: #6e5d53;
-  --text-primary: #1f1a17;
-  --text-muted: #6b5b52;
+:root,
+[data-theme="light"] {
+  --bg-canvas: #f6f7f4;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eef1ec;
+  --bg-hover: #f2f5f1;
+  --border-subtle: #e3e7e1;
+  --border-strong: #c9d1c6;
+
+  --accent-emerald: #134e3a;
+  --accent-emerald-hover: #0d3b2b;
+  --accent-emerald-soft: rgba(19, 78, 58, 0.1);
+  --accent-gold: #c59b5f;
+  --accent-gold-soft: rgba(197, 155, 95, 0.16);
+  --accent-slate: #5e8b7e;
+
+  --text-primary: #111a16;
+  --text-secondary: #56635c;
+  --text-muted: #829088;
+
+  --positive: #157a54;
+  --negative: #b93838;
+
+  --shadow-card: 0 1px 2px rgba(17, 26, 22, 0.04), 0 8px 24px -12px rgba(17, 26, 22, 0.08);
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0e1311;
+  --bg-surface: #151c19;
+  --bg-subtle: #1d2622;
+  --bg-hover: #232e29;
+  --border-subtle: #26322d;
+  --border-strong: #35453e;
+
+  --accent-emerald: #2da77b;
+  --accent-emerald-hover: #3bb98b;
+  --accent-emerald-soft: rgba(45, 167, 123, 0.15);
+  --accent-gold: #d4af6a;
+  --accent-gold-soft: rgba(212, 175, 106, 0.16);
+  --accent-slate: #6ea394;
+
+  --text-primary: #f1f4f2;
+  --text-secondary: #a0aea7;
+  --text-muted: #6e7d75;
+
+  --positive: #34d399;
+  --negative: #f87171;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 12px 28px -14px rgba(0, 0, 0, 0.48);
 }
 
 * {
@@ -32,45 +68,76 @@ body {
   padding: 0;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.font-script {
-  font-family: 'Dancing Script', cursive;
+.font-display {
+  font-family: 'Playfair Display', Georgia, serif;
 }
 
-.gio-card {
-  background-color: #ffffff;
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
+.moneta-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 
-.gio-blush-box {
-  background-color: var(--bg-blush);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
+.moneta-hero {
+  background: linear-gradient(135deg, #134e3a 0%, #104231 55%, #0b2e22 100%);
+  border: 1px solid rgba(212, 175, 106, 0.35);
+  border-radius: 18px;
+  color: #f6f7f4;
+  box-shadow: 0 14px 32px -14px rgba(11, 46, 34, 0.55);
 }
 
-.gio-latte-header {
-  background-color: var(--bg-latte);
+.moneta-pill {
+  background-color: var(--bg-subtle);
   color: var(--text-primary);
-  font-weight: 700;
-  border-bottom: 1px solid var(--border-strong);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9999px;
 }
 
-.gio-forest-header {
-  background-color: var(--bg-forest);
+.moneta-input {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.moneta-input:focus {
+  outline: none;
+  border-color: var(--accent-emerald);
+  box-shadow: 0 0 0 3px var(--accent-emerald-soft);
+}
+
+.moneta-btn-primary {
+  background-color: var(--accent-emerald);
   color: #ffffff;
   font-weight: 600;
+  border-radius: 12px;
+  transition: background-color 0.15s ease, transform 0.1s ease;
 }
 
-.gio-pill {
-  background-color: #ebe6e2;
+.moneta-btn-primary:hover {
+  background-color: var(--accent-emerald-hover);
+}
+
+.moneta-btn-secondary {
+  background-color: var(--bg-subtle);
   color: var(--text-primary);
-  border-radius: 9999px;
+  border: 1px solid var(--border-subtle);
+  font-weight: 600;
+  border-radius: 12px;
+  transition: background-color 0.15s ease;
+}
+
+.moneta-btn-secondary:hover {
+  background-color: var(--bg-hover);
 }
 
 .tabular-nums {
@@ -85,7 +152,6 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Custom sleek scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -94,7 +160,6 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbb8ac;
+  background: var(--border-strong);
   border-radius: 999px;
 }
-

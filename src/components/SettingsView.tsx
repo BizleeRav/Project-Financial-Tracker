@@ -2,12 +2,15 @@ import {
   BookOpen,
   Download,
   ExternalLink,
+  Moon,
+  Palette,
   Plus,
   RefreshCw,
   RotateCcw,
   RotateCw,
   Smartphone,
   Sparkles,
+  Sun,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -63,6 +66,7 @@ export function SettingsView({
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const runtimePlatform = getRuntimePlatform();
+  const currentTheme = state.profile.theme ?? 'light';
 
   const handleAddCategory = (e: React.FormEvent) => {
     e.preventDefault();
@@ -167,20 +171,62 @@ export function SettingsView({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      {/* Left: Setting Kategori (Sheet Setting) */}
+      {/* Left: Appearance + Category Settings + Tutorial */}
       <div className="lg:col-span-6 space-y-4">
-        <div className="gio-card shadow-xs">
-          <div className="gio-latte-header px-4 py-2.5 flex items-center justify-between">
-            <span className="text-sm font-bold">
-              Pengaturan Kategori (Setting)
+        {/* Theme Appearance Card */}
+        <div className="moneta-card">
+          <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Palette className="w-4 h-4 text-[var(--accent-gold)]" />
+              <span className="text-sm font-bold text-[var(--text-primary)]">
+                Tampilan Aplikasi
+              </span>
+            </div>
+            <span className="text-[11px] font-medium text-[var(--text-muted)]">
+              Tersimpan per perangkat
             </span>
-            <span className="text-[11px] font-medium text-[#4A3F39]">
+          </div>
+          <div className="p-4 grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => onUpdateProfile({ theme: 'light' })}
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border transition ${
+                currentTheme === 'light'
+                  ? 'bg-[var(--accent-emerald)] text-white border-[var(--accent-emerald)] shadow-xs'
+                  : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]'
+              }`}
+            >
+              <Sun className="w-4 h-4" />
+              Alabaster Light
+            </button>
+            <button
+              type="button"
+              onClick={() => onUpdateProfile({ theme: 'dark' })}
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border transition ${
+                currentTheme === 'dark'
+                  ? 'bg-[var(--accent-emerald)] text-white border-[var(--accent-emerald)] shadow-xs'
+                  : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]'
+              }`}
+            >
+              <Moon className="w-4 h-4" />
+              Obsidian Dark
+            </button>
+          </div>
+        </div>
+
+        {/* Setting Kategori */}
+        <div className="moneta-card">
+          <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between">
+            <span className="text-sm font-bold text-[var(--text-primary)]">
+              Pengaturan Kategori
+            </span>
+            <span className="text-[11px] font-medium text-[var(--text-muted)]">
               Sinkron ke dropdown & anggaran
             </span>
           </div>
 
-          <div className="p-4 space-y-3">
-            <div className="grid grid-cols-3 gap-1.5 bg-[#F3E6DD] border border-[#CBB8AC] p-1 rounded-xl">
+          <div className="p-4 space-y-3.5">
+            <div className="grid grid-cols-3 gap-1.5 bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-1 rounded-xl">
               {(
                 [
                   { id: 'pengeluaran', label: 'Pengeluaran' },
@@ -194,8 +240,8 @@ export function SettingsView({
                   onClick={() => setActiveCatTab(tab.id)}
                   className={`py-1.5 rounded-lg text-xs font-semibold transition ${
                     activeCatTab === tab.id
-                      ? 'bg-[#316B4E] text-white'
-                      : 'text-[#4A3F39]'
+                      ? 'bg-[var(--accent-emerald)] text-white'
+                      : 'text-[var(--text-secondary)]'
                   }`}
                 >
                   {tab.label}
@@ -209,11 +255,11 @@ export function SettingsView({
                 value={newCatName}
                 onChange={(e) => setNewCatName(e.target.value)}
                 placeholder={`Tambah kategori ${activeCatTab}...`}
-                className="flex-1 bg-white border border-[#CBB8AC] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#316B4E]"
+                className="flex-1 moneta-input px-3 py-2 text-xs"
               />
               <button
                 type="submit"
-                className="inline-flex items-center gap-1 bg-[#316B4E] hover:bg-[#25523B] text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition"
+                className="inline-flex items-center gap-1 moneta-btn-primary text-xs px-3.5 py-2"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Tambah
@@ -224,14 +270,14 @@ export function SettingsView({
               {state.categories[activeCatTab].map((cat) => (
                 <div
                   key={cat}
-                  className="inline-flex items-center gap-1.5 bg-[#F3E6DD] border border-[#CBB8AC] rounded-full pl-3 pr-2 py-1 text-xs font-medium text-[#1F1A17]"
+                  className="inline-flex items-center gap-1.5 moneta-pill pl-3 pr-2 py-1 text-xs font-medium"
                 >
                   <span>{cat}</span>
                   <button
                     type="button"
                     onClick={() => handleDeleteCategory(cat)}
                     aria-label={`Hapus kategori ${cat}`}
-                    className="p-0.5 rounded-full hover:bg-red-100 text-red-700"
+                    className="p-0.5 rounded-full hover:bg-red-500/15 text-[var(--negative)]"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -241,32 +287,43 @@ export function SettingsView({
           </div>
         </div>
 
-        {/* Tutorial Singkat (Sheet TUTORIAL) */}
-        <div className="gio-card shadow-xs">
-          <div className="gio-latte-header px-4 py-2.5 flex items-center gap-2">
-            <BookOpen className="w-4 h-4" />
-            <span className="text-sm font-bold">Panduan Pemula (TUTORIAL)</span>
+        {/* Tutorial Singkat */}
+        <div className="moneta-card">
+          <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2">
+            <BookOpen className="w-4 h-4 text-[var(--accent-emerald)]" />
+            <span className="text-sm font-bold text-[var(--text-primary)]">
+              Panduan Singkat
+            </span>
           </div>
-          <ol className="p-4 space-y-2.5 text-xs text-[#4A3F39] list-decimal list-inside">
+          <ol className="p-4 space-y-2.5 text-xs text-[var(--text-secondary)] list-decimal list-inside leading-relaxed">
             <li>
-              <strong>Atur Kategori:</strong> Sesuaikan kategori Pemasukan,
-              Tabungan, dan Pengeluaran di kartu Pengaturan Kategori di atas.
+              <strong className="text-[var(--text-primary)]">
+                Atur Kategori:
+              </strong>{' '}
+              Sesuaikan kategori Pemasukan, Tabungan, dan Pengeluaran di kartu
+              Pengaturan Kategori.
             </li>
             <li>
-              <strong>Pilih Periode & Isi Rencana:</strong> Pada tab{' '}
-              <em>Dashboard</em>, pilih Bulan & Tahun lalu ketuk kolom{' '}
+              <strong className="text-[var(--text-primary)]">
+                Pilih Periode & Isi Rencana:
+              </strong>{' '}
+              Pada tab <em>Dashboard</em>, pilih Bulan & Tahun lalu ketuk kolom{' '}
               <em>Rencana</em> untuk menentukan target anggaran bulanan.
             </li>
             <li>
-              <strong>Catat Transaksi Harian:</strong> Masuk ke tab{' '}
-              <em>Transaksi</em> (atau tombol <strong>+</strong>), pilih
-              kategori & nominal. Semua grafik, <em>Sisa Anggaran</em>, dan{' '}
-              <em>Peringkat</em> otomatis diperbarui.
+              <strong className="text-[var(--text-primary)]">
+                Catat Transaksi Harian:
+              </strong>{' '}
+              Masuk ke tab <em>Transaksi</em> (atau tombol <strong>+</strong>),
+              pilih kategori & nominal. Semua grafik, <em>Sisa Anggaran</em>,
+              dan <em>Peringkat</em> otomatis diperbarui.
             </li>
             <li>
-              <strong>Centang Tagihan & Goal Tracker:</strong> Centang tagihan
-              saat sudah dibayar agar masuk ke hitungan aktual, dan pantau
-              tabungan impian di tab <em>Goal Tracker</em>.
+              <strong className="text-[var(--text-primary)]">
+                Centang Tagihan & Goal Tracker:
+              </strong>{' '}
+              Centang tagihan saat sudah dibayar agar masuk ke hitungan aktual,
+              dan pantau tabungan impian di tab <em>Goal Tracker</em>.
             </li>
           </ol>
         </div>
@@ -275,26 +332,26 @@ export function SettingsView({
       {/* Right: Auto Update GitHub + Per-Device Local Data */}
       <div className="lg:col-span-6 space-y-4">
         {/* Auto Update Card */}
-        <div className="gio-card shadow-xs">
-          <div className="gio-latte-header px-4 py-2.5 flex items-center justify-between">
+        <div className="moneta-card">
+          <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <RefreshCw className="w-4 h-4" />
-              <span className="text-sm font-bold">
+              <RefreshCw className="w-4 h-4 text-[var(--accent-emerald)]" />
+              <span className="text-sm font-bold text-[var(--text-primary)]">
                 Update Otomatis (GitHub)
               </span>
             </div>
-            <span className="text-xs font-semibold bg-white/70 px-2 py-0.5 rounded-md border border-[#6E5D53]/40">
+            <span className="text-[11px] font-semibold moneta-pill px-2.5 py-0.5">
               v{APP_VERSION} • {getPlatformLabel(runtimePlatform)}
             </span>
           </div>
 
           <div className="p-4 space-y-3 text-xs">
-            <div className="flex items-center justify-between gap-2 bg-[#FAF5F0] border border-[#E6D9CF] rounded-xl p-3">
+            <div className="flex items-center justify-between gap-2 bg-[var(--bg-subtle)]/70 border border-[var(--border-subtle)] rounded-xl p-3">
               <div>
-                <div className="font-semibold text-[#1F1A17]">
+                <div className="font-semibold text-[var(--text-primary)]">
                   Repository Sumber Update
                 </div>
-                <div className="text-[#6B5B52]">
+                <div className="text-[var(--text-secondary)]">
                   {GITHUB_OWNER}/{GITHUB_REPO}
                 </div>
               </div>
@@ -302,14 +359,14 @@ export function SettingsView({
                 href={`https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[#316B4E] font-semibold hover:underline"
+                className="inline-flex items-center gap-1 text-[var(--accent-emerald)] font-semibold hover:underline"
               >
                 Buka <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
 
             <label className="flex items-center justify-between gap-3 cursor-pointer py-1">
-              <span className="font-medium text-[#1F1A17]">
+              <span className="font-medium text-[var(--text-primary)]">
                 Cek update otomatis saat aplikasi dibuka
               </span>
               <input
@@ -318,7 +375,7 @@ export function SettingsView({
                 onChange={(e) =>
                   onUpdateProfile({ autoCheckUpdate: e.target.checked })
                 }
-                className="w-4 h-4 accent-[#316B4E]"
+                className="w-4 h-4 accent-[#134E3A]"
               />
             </label>
 
@@ -326,7 +383,7 @@ export function SettingsView({
               type="button"
               onClick={handleCheckUpdate}
               disabled={checkingUpdate}
-              className="w-full inline-flex items-center justify-center gap-2 bg-[#316B4E] hover:bg-[#25523B] text-white font-semibold py-2.5 px-4 rounded-xl transition disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-2 moneta-btn-primary py-2.5 px-4 disabled:opacity-60"
             >
               <RefreshCw
                 className={`w-4 h-4 ${checkingUpdate ? 'animate-spin' : ''}`}
@@ -337,35 +394,35 @@ export function SettingsView({
             </button>
 
             {updateResult && (
-              <div className="bg-[#F3E6DD] border border-[#CBB8AC] rounded-xl p-3 space-y-2">
+              <div className="bg-[var(--bg-subtle)] border border-[var(--border-subtle)] rounded-xl p-3 space-y-2">
                 {updateResult.status === 'up_to_date' && (
-                  <p className="font-medium text-[#316B4E]">
+                  <p className="font-semibold text-[var(--positive)]">
                     Aplikasi sudah versi terbaru (v{updateResult.currentVersion}
                     ).
                   </p>
                 )}
                 {updateResult.status === 'no_release' && (
-                  <p className="text-[#4A3F39]">
+                  <p className="text-[var(--text-secondary)]">
                     Belum ada rilis di GitHub Releases. Buat tag rilis (mis.{' '}
                     <code>v1.0.1</code>) untuk memicu update otomatis di Android
                     & Laptop.
                   </p>
                 )}
                 {updateResult.status === 'error' && (
-                  <p className="text-red-700">
+                  <p className="text-[var(--negative)]">
                     Gagal memeriksa update: {updateResult.errorMessage}
                   </p>
                 )}
                 {updateResult.status === 'update_available' && (
                   <div className="space-y-2">
-                    <p className="font-bold text-[#1F1A17]">
+                    <p className="font-bold text-[var(--text-primary)]">
                       Versi baru v{updateResult.latestVersion} tersedia!
                     </p>
                     <button
                       type="button"
                       onClick={handleDownloadUpdate}
                       disabled={downloadPct !== null}
-                      className="inline-flex items-center gap-1.5 bg-[#316B4E] text-white font-semibold px-3 py-2 rounded-lg"
+                      className="inline-flex items-center gap-1.5 moneta-btn-primary px-3.5 py-2"
                     >
                       {readyDesktopRestart ? (
                         <>
@@ -389,28 +446,30 @@ export function SettingsView({
         </div>
 
         {/* Profil Perangkat & Backup Lokal */}
-        <div className="gio-card shadow-xs">
-          <div className="gio-latte-header px-4 py-2.5 flex items-center gap-2">
-            <Smartphone className="w-4 h-4" />
-            <span className="text-sm font-bold">
+        <div className="moneta-card">
+          <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2">
+            <Smartphone className="w-4 h-4 text-[var(--accent-gold)]" />
+            <span className="text-sm font-bold text-[var(--text-primary)]">
               Data Perangkat & Backup Lokal
             </span>
           </div>
 
           <div className="p-4 space-y-3 text-xs">
-            <div className="bg-[#FAF5F0] border border-[#E6D9CF] rounded-xl p-3 space-y-2">
+            <div className="bg-[var(--bg-subtle)]/70 border border-[var(--border-subtle)] rounded-xl p-3.5 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[#6B5B52]">ID Perangkat Unik</span>
-                <span className="font-bold text-[#1F1A17]">
+                <span className="text-[var(--text-secondary)]">
+                  ID Perangkat Unik
+                </span>
+                <span className="font-bold text-[var(--accent-emerald)]">
                   {state.profile.deviceId}
                 </span>
               </div>
-              <p className="text-[11px] text-[#6B5B52]">
+              <p className="text-[11px] text-[var(--text-muted)]">
                 Data keuangan disimpan 100% lokal di perangkat ini sehingga
                 setiap HP maupun Laptop punya catatan masing-masing.
               </p>
               <div>
-                <label className="block text-[11px] font-semibold mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
                   Nama Pemilik / Perangkat
                 </label>
                 <input
@@ -419,23 +478,23 @@ export function SettingsView({
                   onChange={(e) =>
                     onUpdateProfile({ ownerName: e.target.value })
                   }
-                  placeholder="Contoh: Laptop Kerja / HP Axel"
-                  className="w-full bg-white border border-[#CBB8AC] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#316B4E]"
+                  placeholder="Contoh: Laptop Kerja / HP Pribadi"
+                  className="w-full moneta-input px-3 py-2 text-xs"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={handleExportBackup}
-                className="inline-flex items-center justify-center gap-1.5 bg-[#F3E6DD] hover:bg-[#ebd9cc] border border-[#6E5D53] font-semibold py-2.5 px-3 rounded-xl transition"
+                className="inline-flex items-center justify-center gap-1.5 moneta-btn-secondary py-2.5 px-3"
               >
                 <Download className="w-3.5 h-3.5" />
                 Export JSON
               </button>
 
-              <label className="inline-flex items-center justify-center gap-1.5 bg-[#F3E6DD] hover:bg-[#ebd9cc] border border-[#6E5D53] font-semibold py-2.5 px-3 rounded-xl cursor-pointer transition">
+              <label className="inline-flex items-center justify-center gap-1.5 moneta-btn-secondary py-2.5 px-3 cursor-pointer">
                 <Upload className="w-3.5 h-3.5" />
                 Import JSON
                 <input
@@ -447,7 +506,7 @@ export function SettingsView({
               </label>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 pt-1">
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => {
@@ -460,9 +519,9 @@ export function SettingsView({
                     setFeedback('Contoh data Moneta (Juli 2026) dimuat.');
                   }
                 }}
-                className="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-[#FAF5F0] border border-[#CBB8AC] font-semibold py-2 px-3 rounded-xl transition"
+                className="inline-flex items-center justify-center gap-1.5 moneta-btn-secondary py-2 px-3"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#316B4E]" />
+                <Sparkles className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
                 Contoh Data
               </button>
 
@@ -478,7 +537,7 @@ export function SettingsView({
                     setFeedback('Data di perangkat ini berhasil direset.');
                   }
                 }}
-                className="inline-flex items-center justify-center gap-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold py-2 px-3 rounded-xl transition"
+                className="inline-flex items-center justify-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 text-[var(--negative)] border border-red-500/25 font-semibold py-2 px-3 rounded-xl transition"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset Kosong
@@ -486,7 +545,7 @@ export function SettingsView({
             </div>
 
             {feedback && (
-              <div className="text-xs font-medium text-[#316B4E] bg-[#A9D6BE]/25 border border-[#A9D6BE] rounded-lg px-3 py-2">
+              <div className="text-xs font-medium text-[var(--positive)] bg-[var(--accent-emerald-soft)] border border-[var(--accent-emerald)]/30 rounded-xl px-3.5 py-2.5">
                 {feedback}
               </div>
             )}

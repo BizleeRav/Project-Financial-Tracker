@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'Moneta',
   webDir: 'dist',
   android: {
-    backgroundColor: '#FAF5F0',
+    backgroundColor: '#F6F7F4',
     allowMixedContent: false,
   },
 };

@@ -3,7 +3,9 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import {
   LayoutDashboard,
   ListChecks,
+  Moon,
   Settings,
+  Sun,
   Target,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -49,13 +51,20 @@ export function App() {
     null
   );
 
-  // Configure Android status bar cleanly
+  const activeTheme = state?.profile.theme ?? 'light';
+
+  // Apply Light/Dark theme attribute & native Android StatusBar styling
   useEffect(() => {
+    document.documentElement.setAttribute('data-theme', activeTheme);
     if (Capacitor.isNativePlatform()) {
-      StatusBar.setStyle({ style: Style.Light }).catch(() => undefined);
-      StatusBar.setBackgroundColor({ color: '#FAF5F0' }).catch(() => undefined);
+      StatusBar.setStyle({
+        style: activeTheme === 'dark' ? Style.Dark : Style.Light,
+      }).catch(() => undefined);
+      StatusBar.setBackgroundColor({
+        color: activeTheme === 'dark' ? '#0E1311' : '#F6F7F4',
+      }).catch(() => undefined);
     }
-  }, []);
+  }, [activeTheme]);
 
   // Load device-isolated state on startup
   useEffect(() => {
@@ -98,12 +107,14 @@ export function App() {
 
   if (!state || !currentPeriod || !summary) {
     return (
-      <div className="min-h-screen bg-[#FAF5F0] flex items-center justify-center">
+      <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center">
         <div className="text-center space-y-2">
-          <div className="font-script text-4xl font-bold text-[#1F1A17]">
+          <div className="font-display text-4xl font-bold text-[var(--text-primary)]">
             Moneta
           </div>
-          <p className="text-xs text-[#6B5B52]">Memuat catatan perangkat...</p>
+          <p className="text-xs text-[var(--text-muted)]">
+            Memuat catatan perangkat...
+          </p>
         </div>
       </div>
     );
@@ -246,6 +257,12 @@ export function App() {
     );
   };
 
+  const handleToggleTheme = () => {
+    handleUpdateProfile({
+      theme: activeTheme === 'dark' ? 'light' : 'dark',
+    });
+  };
+
   const handleImportState = (jsonText: string) => {
     const imported = importStateFromJson(jsonText, state.profile.deviceId);
     setState(imported);
@@ -288,7 +305,7 @@ export function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF5F0] text-[#1F1A17] pb-20 lg:pb-8 safe-top">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-24 lg:pb-10 safe-top">
       {!state.profile.hasCompletedOnboarding && (
         <OnboardingModal
           deviceId={state.profile.deviceId}
@@ -296,18 +313,18 @@ export function App() {
         />
       )}
 
-      {/* Top Desktop Nav + Device Identity */}
-      <header className="sticky top-0 z-30 bg-[#FAF5F0]/95 backdrop-blur-xs border-b border-[#E5D8CE]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#D7BBA8] border border-[#6E5D53] flex items-center justify-center font-script text-lg font-bold text-[#1F1A17]">
+      {/* Frosted Glass Top Header */}
+      <header className="sticky top-0 z-30 bg-[var(--bg-surface)]/85 backdrop-blur-md border-b border-[var(--border-subtle)]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-15 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#134E3A] to-[#0B2E22] border border-[#D4AF6A]/60 flex items-center justify-center font-display text-xl font-bold text-[#F5EFE4] shadow-xs">
               M
             </div>
             <div>
-              <div className="text-sm font-bold leading-tight text-[#1F1A17]">
+              <div className="font-display text-base font-bold leading-tight text-[var(--text-primary)]">
                 Moneta
               </div>
-              <div className="text-[10px] text-[#6B5B52] leading-tight">
+              <div className="text-[10px] text-[var(--text-muted)] leading-tight">
                 {state.profile.ownerName
                   ? `${state.profile.ownerName} • ${state.profile.deviceId}`
                   : `Perangkat ${state.profile.deviceId}`}
@@ -315,31 +332,51 @@ export function App() {
             </div>
           </div>
 
-          <nav className="hidden lg:flex items-center gap-1.5 bg-[#F3E6DD] border border-[#CBB8AC] p-1 rounded-xl">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
-                    active
-                      ? 'bg-[#316B4E] text-white shadow-2xs'
-                      : 'text-[#4A3F39] hover:bg-white/60'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
+          <div className="flex items-center gap-2.5">
+            <nav className="hidden lg:flex items-center gap-1 bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-1 rounded-xl">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+                      active
+                        ? 'bg-[var(--accent-emerald)] text-white shadow-xs'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <button
+              type="button"
+              onClick={handleToggleTheme}
+              aria-label="Ganti mode terang/gelap"
+              title={
+                activeTheme === 'dark'
+                  ? 'Pindah ke Alabaster Light'
+                  : 'Pindah ke Obsidian Dark'
+              }
+              className="w-9 h-9 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] transition"
+            >
+              {activeTheme === 'dark' ? (
+                <Sun className="w-4 h-4 text-[#D4AF6A]" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
         {pendingUpdate && (
           <UpdateBanner
             update={pendingUpdate}
@@ -347,7 +384,6 @@ export function App() {
           />
         )}
 
-        {/* Persistent Month + 4 KPI Header on Dashboard & Transaksi */}
         {(activeTab === 'dashboard' || activeTab === 'transaksi') && (
           <HeaderBanner
             month={currentPeriod.month}
@@ -424,7 +460,7 @@ export function App() {
       </main>
 
       {/* Bottom Mobile Navigation */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FAF5F0]/95 backdrop-blur-xs border-t border-[#CBB8AC] safe-bottom">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--bg-surface)]/92 backdrop-blur-md border-t border-[var(--border-subtle)] safe-bottom">
         <div className="grid grid-cols-4 h-16">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -435,12 +471,14 @@ export function App() {
                 type="button"
                 onClick={() => setActiveTab(item.id)}
                 className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition ${
-                  active ? 'text-[#316B4E]' : 'text-[#6B5B52]'
+                  active
+                    ? 'text-[var(--accent-emerald)]'
+                    : 'text-[var(--text-muted)]'
                 }`}
               >
                 <div
-                  className={`px-3 py-1 rounded-full transition ${
-                    active ? 'bg-[#316B4E]/15' : ''
+                  className={`px-3.5 py-1 rounded-full transition ${
+                    active ? 'bg-[var(--accent-emerald-soft)]' : ''
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -456,4 +494,3 @@ export function App() {
 }
 
 export default App;
-

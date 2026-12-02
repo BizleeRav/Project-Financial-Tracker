@@ -1,4 +1,11 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  PiggyBank,
+  ReceiptText,
+} from 'lucide-react';
 import { MONTH_NAMES } from '../constants/defaults';
 import type { PeriodSummary } from '../utils/calculations';
 import { formatRupiah } from '../utils/format';
@@ -19,61 +26,96 @@ export function HeaderBanner({
   const monthLabel = MONTH_NAMES[month - 1] ?? 'Juli';
 
   const kpis = [
-    { label: 'Pemasukan', value: summary.pemasukanActual },
-    { label: 'Pengeluaran', value: summary.pengeluaranActual },
-    { label: 'Tagihan', value: summary.tagihanActual },
-    { label: 'Tabungan', value: summary.tabunganActual },
+    {
+      label: 'Pemasukan',
+      value: summary.pemasukanActual,
+      icon: ArrowDownLeft,
+      iconBg: 'bg-[var(--accent-emerald-soft)] text-[var(--accent-emerald)]',
+    },
+    {
+      label: 'Pengeluaran',
+      value: summary.pengeluaranActual,
+      icon: ArrowUpRight,
+      iconBg: 'bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]',
+    },
+    {
+      label: 'Tagihan',
+      value: summary.tagihanActual,
+      icon: ReceiptText,
+      iconBg: 'bg-[var(--bg-subtle)] text-[var(--accent-slate)]',
+    },
+    {
+      label: 'Tabungan',
+      value: summary.tabunganActual,
+      icon: PiggyBank,
+      iconBg: 'bg-[var(--accent-emerald-soft)] text-[var(--accent-emerald)]',
+    },
   ];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-      {/* Left Month + Year Banner */}
-      <div className="lg:col-span-4 bg-[#D7BBA8] border border-[#6E5D53] rounded-xl px-4 py-3 flex items-center justify-between shadow-xs">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+      {/* Left Month + Year Selector Card */}
+      <div className="lg:col-span-4 moneta-card px-4 py-3.5 flex items-center justify-between">
         <button
           type="button"
           onClick={() => onShiftMonth(-1)}
           aria-label="Bulan sebelumnya"
-          className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-black/10 active:scale-95 transition"
+          className="w-9 h-9 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)] flex items-center justify-center active:scale-95 transition"
         >
-          <ChevronLeft className="w-4 h-4 text-[#1F1A17]" />
+          <ChevronLeft className="w-4 h-4 text-[var(--text-primary)]" />
         </button>
 
-        <div className="flex items-baseline gap-4 select-none">
-          <span className="font-script text-3xl sm:text-4xl font-bold text-[#1F1A17] leading-none">
-            {monthLabel}
-          </span>
-          <span className="text-xl sm:text-2xl font-bold italic text-[#1F1A17] tracking-wide">
-            {year}
-          </span>
+        <div className="text-center select-none">
+          <div className="text-[10px] uppercase tracking-[0.18em] font-semibold text-[var(--text-muted)]">
+            Periode Aktif
+          </div>
+          <div className="flex items-baseline justify-center gap-2 mt-0.5">
+            <span className="font-display text-2xl sm:text-[28px] font-bold text-[var(--text-primary)] leading-none">
+              {monthLabel}
+            </span>
+            <span className="text-base sm:text-lg font-semibold text-[var(--accent-gold)] tabular-nums">
+              {year}
+            </span>
+          </div>
+          <div className="w-10 h-0.5 bg-[var(--accent-gold)]/70 rounded-full mx-auto mt-1.5" />
         </div>
 
         <button
           type="button"
           onClick={() => onShiftMonth(1)}
           aria-label="Bulan berikutnya"
-          className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-black/10 active:scale-95 transition"
+          className="w-9 h-9 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)] flex items-center justify-center active:scale-95 transition"
         >
-          <ChevronRight className="w-4 h-4 text-[#1F1A17]" />
+          <ChevronRight className="w-4 h-4 text-[var(--text-primary)]" />
         </button>
       </div>
 
-      {/* Right 4 KPI Strip */}
-      <div className="lg:col-span-8 bg-[#F3E6DD] border border-[#6E5D53] rounded-xl px-3 py-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 shadow-xs">
-        {kpis.map((item) => (
-          <div
-            key={item.label}
-            className="flex flex-col items-center justify-center text-center py-1 px-2 rounded-lg bg-white/45 sm:bg-transparent"
-          >
-            <span className="text-[11px] sm:text-xs font-medium text-[#4A3F39]">
-              {item.label}
-            </span>
-            <span className="text-sm sm:text-base font-bold text-[#1F1A17] tabular-nums mt-0.5 truncate max-w-full">
-              {formatRupiah(item.value)}
-            </span>
-          </div>
-        ))}
+      {/* Right 4 Distinct Elevated KPI Cards */}
+      <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {kpis.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.label}
+              className="moneta-card px-3.5 py-3 flex flex-col justify-between gap-2"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                  {item.label}
+                </span>
+                <span
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${item.iconBg}`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                </span>
+              </div>
+              <div className="text-sm sm:text-base font-bold text-[var(--text-primary)] tabular-nums truncate">
+                {formatRupiah(item.value)}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 }
-

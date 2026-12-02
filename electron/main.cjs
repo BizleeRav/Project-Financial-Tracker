@@ -18,7 +18,7 @@ function createWindow() {
     height: 860,
     minWidth: 900,
     minHeight: 640,
-    backgroundColor: '#FAF5F0',
+    backgroundColor: '#F6F7F4',
     autoHideMenuBar: true,
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     title: 'Moneta — Financial Tracker',

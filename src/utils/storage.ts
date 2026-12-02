@@ -36,6 +36,7 @@ export function createInitialProfile(): DeviceProfile {
     createdAt: new Date().toISOString(),
     autoCheckUpdate: true,
     hasCompletedOnboarding: false,
+    theme: 'light',
   };
 }
 
@@ -84,7 +85,13 @@ export async function loadAppState(): Promise<AppState> {
     });
     db.close();
     if (isValidAppState(loaded)) {
-      return loaded;
+      return {
+        ...loaded,
+        profile: {
+          ...loaded.profile,
+          theme: loaded.profile.theme ?? 'light',
+        },
+      };
     }
   } catch {
     // Fallback to localStorage below
@@ -94,7 +101,15 @@ export async function loadAppState(): Promise<AppState> {
     const raw = localStorage.getItem(BACKUP_LS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (isValidAppState(parsed)) return parsed;
+      if (isValidAppState(parsed)) {
+        return {
+          ...parsed,
+          profile: {
+            ...parsed.profile,
+            theme: parsed.profile.theme ?? 'light',
+          },
+        };
+      }
     }
   } catch {
     // Ignore parse error

@@ -6,7 +6,7 @@ import {
 } from '../constants/defaults';
 import { calculateGoalProgress, calculatePeriodSummary } from './calculations';
 
-describe('Gio Planner Juli 2026 exact calculations', () => {
+describe('Moneta Juli 2026 sample calculations', () => {
   it('matches all dashboard totals, percentages, rankings, and pie slices', () => {
     const period = createSampleJuly2026Period();
     const summary = calculatePeriodSummary(period, DEFAULT_CATEGORIES);

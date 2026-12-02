@@ -62,6 +62,7 @@ export interface DeviceProfile {
   createdAt: string;
   autoCheckUpdate: boolean;
   hasCompletedOnboarding: boolean;
+  theme?: 'light' | 'dark';
 }
 
 export interface AppState {

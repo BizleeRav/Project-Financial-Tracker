@@ -66,7 +66,7 @@ function InlinePlanInput({ value, onCommit }: InlinePlanInputProps) {
             setEditing(false);
           }
         }}
-        className="w-24 text-right bg-white border border-[#316B4E] rounded px-1.5 py-0.5 text-xs tabular-nums focus:outline-none"
+        className="w-24 text-right moneta-input px-2 py-0.5 text-xs tabular-nums"
       />
     );
   }
@@ -79,7 +79,7 @@ function InlinePlanInput({ value, onCommit }: InlinePlanInputProps) {
         setEditing(true);
       }}
       title="Ketuk untuk ubah Rencana"
-      className="text-right tabular-nums text-xs text-[#4A3F39] hover:text-[#316B4E] hover:underline decoration-dotted cursor-pointer"
+      className="text-right tabular-nums text-xs text-[var(--text-secondary)] hover:text-[var(--accent-emerald)] border-b border-dashed border-[var(--border-strong)] cursor-pointer transition-colors"
     >
       {value > 0 ? formatRupiah(value) : 'Rp0'}
     </button>
@@ -117,22 +117,27 @@ export function DashboardView({
     totalRencana: number,
     totalActual: number
   ) => (
-    <div className="gio-card shadow-xs">
-      <div className="gio-latte-header px-3 py-2 text-center text-xs tracking-wide">
-        {title}
+    <div className="moneta-card">
+      <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+          {title}
+        </h3>
+        <span className="text-[10px] font-medium text-[var(--text-muted)]">
+          Ketuk Rencana untuk edit
+        </span>
       </div>
-      <div className="grid grid-cols-12 bg-[#FAF5F0] border-b border-[#E5D8CE] px-3 py-1.5 text-[11px] font-semibold text-[#6B5B52]">
+      <div className="grid grid-cols-12 bg-[var(--bg-subtle)]/60 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
         <span className="col-span-5">Kategori</span>
         <span className="col-span-3 text-right">Rencana</span>
         <span className="col-span-4 text-right">{actualHeader}</span>
       </div>
-      <div className="divide-y divide-[#F0E6DE]">
+      <div className="divide-y divide-[var(--border-subtle)]/60">
         {items.map((item) => (
           <div
             key={item.kategori}
-            className="grid grid-cols-12 items-center px-3 py-1.5 text-xs hover:bg-[#FAF5F0]"
+            className="grid grid-cols-12 items-center px-4 py-2 text-xs hover:bg-[var(--bg-hover)] transition-colors"
           >
-            <span className="col-span-5 truncate pr-1 font-medium text-[#1F1A17]">
+            <span className="col-span-5 truncate pr-2 font-medium text-[var(--text-primary)]">
               {item.kategori}
             </span>
             <div className="col-span-3 text-right">
@@ -141,18 +146,18 @@ export function DashboardView({
                 onCommit={(val) => onUpdatePlan(type, item.kategori, val)}
               />
             </div>
-            <span className="col-span-4 text-right tabular-nums font-medium text-[#1F1A17]">
+            <span className="col-span-4 text-right tabular-nums font-semibold text-[var(--text-primary)]">
               {formatRupiah(item.aktual)}
             </span>
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-12 bg-[#F3E6DD] border-t border-[#6E5D53] px-3 py-2 text-xs font-bold">
+      <div className="grid grid-cols-12 bg-[var(--bg-subtle)] border-t border-[var(--border-subtle)] px-4 py-2.5 text-xs font-bold text-[var(--text-primary)]">
         <span className="col-span-5">Total</span>
-        <span className="col-span-3 text-right tabular-nums">
+        <span className="col-span-3 text-right tabular-nums text-[var(--text-secondary)]">
           {formatRupiah(totalRencana)}
         </span>
-        <span className="col-span-4 text-right tabular-nums">
+        <span className="col-span-4 text-right tabular-nums text-[var(--accent-emerald)]">
           {formatRupiah(totalActual)}
         </span>
       </div>
@@ -160,19 +165,21 @@ export function DashboardView({
   );
 
   const renderPeriodeAnggaran = () => (
-    <div className="gio-card shadow-xs">
-      <div className="gio-latte-header px-3 py-2 text-center text-xs">
+    <div className="moneta-card p-4 space-y-3">
+      <div className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
         Periode Anggaran
       </div>
-      <div className="p-3 space-y-2 text-xs">
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-[#4A3F39] font-medium">Pilih Bulan</span>
+      <div className="grid grid-cols-2 gap-2.5 text-xs">
+        <div>
+          <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+            Bulan
+          </label>
           <select
             value={period.month}
             onChange={(e) =>
               onSelectPeriod(Number(e.target.value), period.year)
             }
-            className="gio-pill px-3 py-1.5 text-xs font-semibold min-w-[130px] text-center focus:outline-none cursor-pointer"
+            className="w-full moneta-input px-3 py-2 text-xs font-semibold cursor-pointer"
           >
             {MONTH_NAMES.map((name, idx) => (
               <option key={name} value={idx + 1}>
@@ -181,14 +188,16 @@ export function DashboardView({
             ))}
           </select>
         </div>
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-[#4A3F39] font-medium">Pilih tahun</span>
+        <div>
+          <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+            Tahun
+          </label>
           <select
             value={period.year}
             onChange={(e) =>
               onSelectPeriod(period.month, Number(e.target.value))
             }
-            className="gio-pill px-3 py-1.5 text-xs font-semibold min-w-[130px] text-center focus:outline-none cursor-pointer"
+            className="w-full moneta-input px-3 py-2 text-xs font-semibold cursor-pointer"
           >
             {years.map((y) => (
               <option key={y} value={y}>
@@ -201,167 +210,239 @@ export function DashboardView({
     </div>
   );
 
-  const renderSisaAnggaran = () => (
-    <div className="gio-blush-box px-4 py-5 text-center shadow-xs">
-      <div className="text-xs font-medium text-[#4A3F39]">Sisa Anggaran</div>
-      <div
-        className={`text-2xl sm:text-3xl font-bold tabular-nums mt-1 ${
-          summary.sisaAnggaran < 0 ? 'text-red-700' : 'text-[#1F1A17]'
-        }`}
-      >
-        {formatRupiah(summary.sisaAnggaran)}
+  const renderSisaAnggaran = () => {
+    const clampedBar = Math.min(100, Math.max(0, summary.sisaAnggaranPct));
+    return (
+      <div className="moneta-hero p-5 relative overflow-hidden">
+        <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-[#D4AF6A]/10 pointer-events-none" />
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] uppercase tracking-[0.16em] font-semibold text-white/75">
+            Sisa Anggaran
+          </span>
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold tabular-nums bg-[#D4AF6A]/20 text-[#F2D9A2] border border-[#D4AF6A]/40">
+            {formatPercent(summary.sisaAnggaranPct)}
+          </span>
+        </div>
+
+        <div
+          className={`font-display text-3xl sm:text-[34px] font-bold tabular-nums mt-2 tracking-tight ${
+            summary.sisaAnggaran < 0 ? 'text-[#FCA5A5]' : 'text-white'
+          }`}
+        >
+          {formatRupiah(summary.sisaAnggaran)}
+        </div>
+
+        <div className="mt-4 space-y-1.5">
+          <div className="h-1.5 w-full bg-white/15 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-[#D4AF6A] rounded-full transition-all duration-500"
+              style={{ width: `${clampedBar}%` }}
+            />
+          </div>
+          <div className="flex items-center justify-between text-[11px] text-white/70 tabular-nums">
+            <span>Masuk: {formatRupiah(summary.pemasukanActual)}</span>
+            <span>Keluar: {formatRupiah(summary.totalOutflowActual)}</span>
+          </div>
+        </div>
       </div>
-      <div className="text-sm font-bold text-[#1F1A17] tabular-nums mt-1">
-        {formatPercent(summary.sisaAnggaranPct)}
-      </div>
-    </div>
-  );
+    );
+  };
 
   const renderCashflow = () => (
-    <div className="gio-card shadow-xs">
-      <div className="gio-latte-header px-3 py-2 text-center text-xs">
-        Cashflow
+    <div className="moneta-card">
+      <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+          Cashflow
+        </h3>
+        <span className="text-[10px] font-medium text-[var(--text-muted)]">
+          Rencana vs Aktual
+        </span>
       </div>
-      <div className="grid grid-cols-12 bg-[#FAF5F0] border-b border-[#E5D8CE] px-3 py-1.5 text-[11px] font-semibold text-[#6B5B52]">
-        <span className="col-span-4" />
+      <div className="grid grid-cols-12 bg-[var(--bg-subtle)]/60 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        <span className="col-span-4">Pos</span>
         <span className="col-span-4 text-right">Rencana</span>
         <span className="col-span-4 text-right">Actual</span>
       </div>
-      <div className="divide-y divide-[#F0E6DE] text-xs">
+      <div className="divide-y divide-[var(--border-subtle)]/60 text-xs">
         {[
           {
             label: 'Pemasukan',
             r: summary.pemasukanRencana,
             a: summary.pemasukanActual,
+            dot: 'bg-[var(--accent-emerald)]',
           },
           {
             label: 'Tabungan',
             r: summary.tabunganRencana,
             a: summary.tabunganActual,
+            dot: 'bg-[var(--accent-emerald)]',
           },
           {
             label: 'Pengeluaran',
             r: summary.pengeluaranRencana,
             a: summary.pengeluaranActual,
+            dot: 'bg-[var(--accent-gold)]',
           },
           {
             label: 'Tagihan',
             r: summary.tagihanRencana,
             a: summary.tagihanActual,
+            dot: 'bg-[var(--accent-slate)]',
           },
         ].map((row) => (
           <div
             key={row.label}
-            className="grid grid-cols-12 items-center px-3 py-1.5"
+            className="grid grid-cols-12 items-center px-4 py-2.5"
           >
-            <span className="col-span-4 font-medium">{row.label}</span>
-            <span className="col-span-4 text-right tabular-nums text-[#4A3F39]">
+            <span className="col-span-4 font-semibold flex items-center gap-2 text-[var(--text-primary)]">
+              <span className={`w-2 h-2 rounded-full ${row.dot}`} />
+              {row.label}
+            </span>
+            <span className="col-span-4 text-right tabular-nums text-[var(--text-secondary)]">
               {formatRupiah(row.r)}
             </span>
-            <span className="col-span-4 text-right tabular-nums font-semibold">
+            <span className="col-span-4 text-right tabular-nums font-bold text-[var(--text-primary)]">
               {formatRupiah(row.a)}
             </span>
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-12 bg-[#F3E6DD] border-t border-[#6E5D53] px-3 py-2 text-xs font-bold">
-        <span className="col-span-4">Total</span>
-        <span className="col-span-4 text-right tabular-nums">
+      <div className="grid grid-cols-12 bg-[var(--bg-subtle)] border-t border-[var(--border-subtle)] px-4 py-2.5 text-xs font-bold">
+        <span className="col-span-4 text-[var(--text-primary)]">
+          Total Keluar
+        </span>
+        <span className="col-span-4 text-right tabular-nums text-[var(--text-secondary)]">
           {formatRupiah(summary.totalOutflowRencana)}
         </span>
-        <span className="col-span-4 text-right tabular-nums">
+        <span className="col-span-4 text-right tabular-nums text-[var(--accent-emerald)]">
           {formatRupiah(summary.totalOutflowActual)}
         </span>
       </div>
     </div>
   );
 
-  const renderRankings = () => (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-3">
-      {/* Peringkat Pengeluaran */}
-      <div className="gio-card shadow-xs">
-        <div className="gio-latte-header px-3 py-2 text-center text-xs">
-          Peringkat Pengeluaran
-        </div>
-        <div className="grid grid-cols-12 bg-[#FAF5F0] border-b border-[#E5D8CE] px-3 py-1.5 text-[11px] font-semibold text-[#6B5B52]">
-          <span className="col-span-3 text-center">Peringkat</span>
-          <span className="col-span-5">Kategori</span>
-          <span className="col-span-4 text-right">Total</span>
-        </div>
-        <div className="divide-y divide-[#F0E6DE] text-xs">
-          {summary.peringkatPengeluaran.length === 0 ? (
-            <div className="py-4 text-center text-[#6B5B52]">
-              Belum ada pengeluaran tercatat
-            </div>
-          ) : (
-            summary.peringkatPengeluaran.map((item) => (
-              <div
-                key={item.kategori}
-                className="grid grid-cols-12 items-center px-3 py-1.5"
-              >
-                <span className="col-span-3 text-center font-semibold text-[#6B5B52]">
-                  {item.rank}
-                </span>
-                <span className="col-span-5 font-medium truncate">
-                  {item.kategori}
-                </span>
-                <span className="col-span-4 text-right font-semibold tabular-nums">
-                  {formatRupiah(item.total)}
-                </span>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
+  const renderRankings = () => {
+    const maxExpense = summary.peringkatPengeluaran[0]?.total || 1;
+    const maxBill = summary.peringkatTagihan[0]?.total || 1;
 
-      {/* Peringkat Tagihan */}
-      <div className="gio-card shadow-xs">
-        <div className="gio-latte-header px-3 py-2 text-center text-xs">
-          Peringkat Tagihan
-        </div>
-        <div className="grid grid-cols-12 bg-[#FAF5F0] border-b border-[#E5D8CE] px-3 py-1.5 text-[11px] font-semibold text-[#6B5B52]">
-          <span className="col-span-3 text-center">Peringkat</span>
-          <span className="col-span-5">Nama</span>
-          <span className="col-span-4 text-right">Total</span>
-        </div>
-        <div className="divide-y divide-[#F0E6DE] text-xs">
-          {summary.peringkatTagihan.length === 0 ? (
-            <div className="py-4 text-center text-[#6B5B52]">
-              Belum ada tagihan tercatat
-            </div>
-          ) : (
-            summary.peringkatTagihan.map((item) => (
-              <div
-                key={`${item.rank}-${item.nama}`}
-                className="grid grid-cols-12 items-center px-3 py-1.5"
-              >
-                <span className="col-span-3 text-center font-semibold text-[#6B5B52]">
-                  {item.rank}
-                </span>
-                <span className="col-span-5 font-medium truncate">
-                  {item.nama}
-                </span>
-                <span className="col-span-4 text-right font-semibold tabular-nums">
-                  {formatRupiah(item.total)}
-                </span>
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-3.5">
+        {/* Peringkat Pengeluaran */}
+        <div className="moneta-card">
+          <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+              Peringkat Pengeluaran
+            </h3>
+            <span className="text-[10px] font-semibold text-[var(--text-muted)]">
+              Terbesar
+            </span>
+          </div>
+          <div className="p-3.5 space-y-2.5 text-xs">
+            {summary.peringkatPengeluaran.length === 0 ? (
+              <div className="py-4 text-center text-[var(--text-muted)]">
+                Belum ada pengeluaran tercatat
               </div>
-            ))
-          )}
+            ) : (
+              summary.peringkatPengeluaran.map((item) => {
+                const pct = Math.min(100, (item.total / maxExpense) * 100);
+                return (
+                  <div key={item.kategori} className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={`w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 ${
+                            item.rank === 1
+                              ? 'bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]'
+                              : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+                          }`}
+                        >
+                          {item.rank}
+                        </span>
+                        <span className="font-medium text-[var(--text-primary)] truncate">
+                          {item.kategori}
+                        </span>
+                      </div>
+                      <span className="font-bold tabular-nums text-[var(--text-primary)]">
+                        {formatRupiah(item.total)}
+                      </span>
+                    </div>
+                    <div className="h-1 bg-[var(--bg-subtle)] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-[var(--accent-gold)] rounded-full"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* Peringkat Tagihan */}
+        <div className="moneta-card">
+          <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+              Peringkat Tagihan
+            </h3>
+            <span className="text-[10px] font-semibold text-[var(--text-muted)]">
+              Terbesar
+            </span>
+          </div>
+          <div className="p-3.5 space-y-2.5 text-xs">
+            {summary.peringkatTagihan.length === 0 ? (
+              <div className="py-4 text-center text-[var(--text-muted)]">
+                Belum ada tagihan tercatat
+              </div>
+            ) : (
+              summary.peringkatTagihan.map((item) => {
+                const pct = Math.min(100, (item.total / maxBill) * 100);
+                return (
+                  <div key={`${item.rank}-${item.nama}`} className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={`w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 ${
+                            item.rank === 1
+                              ? 'bg-[var(--accent-emerald-soft)] text-[var(--accent-emerald)]'
+                              : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+                          }`}
+                        >
+                          {item.rank}
+                        </span>
+                        <span className="font-medium text-[var(--text-primary)] truncate">
+                          {item.nama}
+                        </span>
+                      </div>
+                      <span className="font-bold tabular-nums text-[var(--text-primary)]">
+                        {formatRupiah(item.total)}
+                      </span>
+                    </div>
+                    <div className="h-1 bg-[var(--bg-subtle)] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-[var(--accent-slate)] rounded-full"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      {/* Left Summary Sidebar (exact Gio Planner Column B-D) */}
-      <div className="lg:col-span-4 space-y-3.5">
-        {renderPeriodeAnggaran()}
+      {/* Left Summary Column */}
+      <div className="lg:col-span-4 space-y-4">
         {renderSisaAnggaran()}
+        {renderPeriodeAnggaran()}
         {renderCashflow()}
 
-        {/* Desktop shows all 3 Rencana vs Aktual tables stacked like the sheet */}
-        <div className="hidden lg:block space-y-3.5">
+        <div className="hidden lg:block space-y-4">
           {renderCategoryBudgetCard(
             'Pemasukan',
             'pemasukan',
@@ -392,19 +473,14 @@ export function DashboardView({
 
       {/* Right Main Area: Charts + Tables */}
       <div className="lg:col-span-8 space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <PlanningActualChart summary={summary} />
           <MoneyUsageChart summary={summary} />
         </div>
 
         {/* Mobile Budget-by-Category Switcher */}
-        <div className="lg:hidden space-y-2.5">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold text-[#4A3F39] uppercase tracking-wider">
-              Rencana vs Aktual (Ketuk Rp untuk ubah)
-            </h3>
-          </div>
-          <div className="grid grid-cols-3 gap-1.5 bg-[#F3E6DD] border border-[#CBB8AC] p-1 rounded-xl">
+        <div className="lg:hidden space-y-3">
+          <div className="grid grid-cols-3 gap-1.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-1 rounded-xl">
             {(
               [
                 { id: 'pengeluaran', label: 'Pengeluaran' },
@@ -416,10 +492,10 @@ export function DashboardView({
                 key={t.id}
                 type="button"
                 onClick={() => setMobileBudgetTab(t.id)}
-                className={`py-1.5 rounded-lg text-xs font-semibold transition ${
+                className={`py-2 rounded-lg text-xs font-semibold transition ${
                   mobileBudgetTab === t.id
-                    ? 'bg-[#316B4E] text-white'
-                    : 'text-[#4A3F39]'
+                    ? 'bg-[var(--accent-emerald)] text-white shadow-xs'
+                    : 'text-[var(--text-secondary)]'
                 }`}
               >
                 {t.label}
@@ -459,7 +535,7 @@ export function DashboardView({
         {/* Mobile Rankings */}
         <div className="lg:hidden">{renderRankings()}</div>
 
-        {/* Desktop Embedded 2x2 Transaction Tables (exact Gio Planner overview) */}
+        {/* Desktop Embedded 2x2 Transaction Tables */}
         <div className="hidden lg:block">
           <TransactionsView
             period={period}
@@ -479,4 +555,3 @@ export function DashboardView({
     </div>
   );
 }
-

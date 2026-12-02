@@ -84,9 +84,7 @@ export function TransactionsView({
 
   const openAddModal = (kind: LedgerTab) => {
     const defaultCat =
-      kind === 'tagihan'
-        ? ''
-        : categories[kind][0] ?? 'Lainnya';
+      kind === 'tagihan' ? '' : categories[kind][0] ?? 'Lainnya';
     setModal({
       open: true,
       kind,
@@ -170,10 +168,17 @@ export function TransactionsView({
     );
   };
 
+  const dotColorFor = (type: LedgerTab) => {
+    if (type === 'tabungan' || type === 'pemasukan') {
+      return 'bg-[var(--accent-emerald)]';
+    }
+    if (type === 'pengeluaran') return 'bg-[var(--accent-gold)]';
+    return 'bg-[var(--accent-slate)]';
+  };
+
   const renderTransactionCard = (
     type: TransactionType,
     title: string,
-    tableLabel: string,
     categoryColLabel: string,
     totalAmount: number,
     completionPct: number | null,
@@ -194,125 +199,131 @@ export function TransactionsView({
       .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
 
     return (
-      <div className="gio-card flex flex-col shadow-xs">
-        {/* Dusty tan section title bar */}
-        <div className="gio-latte-header px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#316B4E] text-white shrink-0">
-              {tableLabel}
+      <div className="moneta-card flex flex-col">
+        {/* Clean Editorial Card Header */}
+        <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span
+              className={`w-2.5 h-2.5 rounded-full shrink-0 ${dotColorFor(type)}`}
+            />
+            <h3 className="text-sm font-bold text-[var(--text-primary)] truncate">
+              {title}
+            </h3>
+            <span className="text-[11px] font-medium text-[var(--text-muted)]">
+              ({filtered.length})
             </span>
-            <h3 className="text-sm font-bold truncate">{title}</h3>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {completionPct !== null && (
-              <span className="text-xs font-bold tabular-nums bg-white/60 px-2 py-0.5 rounded-md border border-[#6E5D53]/40">
+              <span className="text-[11px] font-bold tabular-nums px-2.5 py-0.5 rounded-full bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]">
                 {formatPercent(completionPct)}
               </span>
             )}
             <button
               type="button"
               onClick={() => openAddModal(type)}
-              className="inline-flex items-center gap-1 bg-[#316B4E] hover:bg-[#25523B] text-white text-xs font-semibold px-2.5 py-1 rounded-lg transition"
+              className="inline-flex items-center gap-1 moneta-btn-primary text-xs px-3 py-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
-              Tambah
+              Catat
             </button>
           </div>
         </div>
 
-        {/* Forest green column header */}
+        {/* Breathable Editorial Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-xs border-collapse min-w-[460px]">
             <thead>
-              <tr className="gio-forest-header text-left">
+              <tr className="bg-[var(--bg-subtle)]/70 border-b border-[var(--border-subtle)] text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] text-left">
                 {type === 'pemasukan' ? (
                   <>
-                    <th className="py-2 px-2.5">{categoryColLabel}</th>
-                    <th className="py-2 px-2.5">Tanggal</th>
-                    <th className="py-2 px-2.5">Nama</th>
-                    <th className="py-2 px-2.5 text-right">Jumlah</th>
-                    <th className="py-2 px-2.5">Keterangan</th>
-                    <th className="py-2 px-2 text-center w-16">Aksi</th>
+                    <th className="py-2.5 px-3">{categoryColLabel}</th>
+                    <th className="py-2.5 px-3">Tanggal</th>
+                    <th className="py-2.5 px-3">Nama</th>
+                    <th className="py-2.5 px-3 text-right">Jumlah</th>
+                    <th className="py-2.5 px-3">Keterangan</th>
+                    <th className="py-2.5 px-2 text-center w-16">Aksi</th>
                   </>
                 ) : (
                   <>
-                    <th className="py-2 px-2.5">Tanggal</th>
-                    <th className="py-2 px-2.5">Nama</th>
-                    <th className="py-2 px-2.5">{categoryColLabel}</th>
-                    <th className="py-2 px-2.5 text-right">Jumlah</th>
-                    <th className="py-2 px-2.5">Keterangan</th>
-                    <th className="py-2 px-2 text-center w-16">Aksi</th>
+                    <th className="py-2.5 px-3">Tanggal</th>
+                    <th className="py-2.5 px-3">Nama</th>
+                    <th className="py-2.5 px-3">{categoryColLabel}</th>
+                    <th className="py-2.5 px-3 text-right">Jumlah</th>
+                    <th className="py-2.5 px-3">Keterangan</th>
+                    <th className="py-2.5 px-2 text-center w-16">Aksi</th>
                   </>
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDE3DB]">
+            <tbody className="divide-y divide-[var(--border-subtle)]/60">
               {filtered.length === 0 ? (
                 <tr>
                   <td
                     colSpan={6}
-                    className="py-6 text-center text-[#6B5B52] bg-[#FCF9F6]"
+                    className="py-7 text-center text-[var(--text-muted)]"
                   >
                     Belum ada catatan {title.toLowerCase()}. Ketuk{' '}
-                    <strong>+ Tambah</strong> untuk mulai mencatat.
+                    <strong className="text-[var(--text-primary)]">
+                      + Catat
+                    </strong>{' '}
+                    untuk menambahkan.
                   </td>
                 </tr>
               ) : (
-                filtered.map((row, idx) => (
+                filtered.map((row) => (
                   <tr
                     key={row.id}
-                    className={`${
-                      idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF6F2]'
-                    } hover:bg-[#F3E6DD]/50 transition-colors`}
+                    className="hover:bg-[var(--bg-hover)] transition-colors"
                   >
                     {type === 'pemasukan' ? (
                       <>
-                        <td className="py-2 px-2.5">
-                          <span className="gio-pill px-2 py-0.5 text-[11px] font-medium inline-block">
+                        <td className="py-2.5 px-3">
+                          <span className="moneta-pill px-2.5 py-0.5 text-[11px] font-medium inline-block">
                             {row.kategori}
                           </span>
                         </td>
-                        <td className="py-2 px-2.5 tabular-nums whitespace-nowrap text-[#4A3F39]">
+                        <td className="py-2.5 px-3 tabular-nums whitespace-nowrap text-[var(--text-secondary)]">
                           {formatDateDDMMYYYY(row.tanggal)}
                         </td>
-                        <td className="py-2 px-2.5 font-medium text-[#1F1A17]">
+                        <td className="py-2.5 px-3 font-semibold text-[var(--text-primary)]">
                           {row.nama}
                         </td>
-                        <td className="py-2 px-2.5 text-right font-semibold tabular-nums whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-right font-bold tabular-nums whitespace-nowrap text-[var(--positive)]">
                           {formatRupiah(row.jumlah)}
                         </td>
-                        <td className="py-2 px-2.5 text-[#6B5B52] max-w-[120px] truncate">
+                        <td className="py-2.5 px-3 text-[var(--text-muted)] max-w-[120px] truncate">
                           {row.keterangan || '-'}
                         </td>
                       </>
                     ) : (
                       <>
-                        <td className="py-2 px-2.5 tabular-nums whitespace-nowrap text-[#4A3F39]">
+                        <td className="py-2.5 px-3 tabular-nums whitespace-nowrap text-[var(--text-secondary)]">
                           {formatDateDDMMYYYY(row.tanggal)}
                         </td>
-                        <td className="py-2 px-2.5 font-medium text-[#1F1A17]">
+                        <td className="py-2.5 px-3 font-semibold text-[var(--text-primary)]">
                           {row.nama}
                         </td>
-                        <td className="py-2 px-2.5">
-                          <span className="gio-pill px-2 py-0.5 text-[11px] font-medium inline-block">
+                        <td className="py-2.5 px-3">
+                          <span className="moneta-pill px-2.5 py-0.5 text-[11px] font-medium inline-block">
                             {row.kategori}
                           </span>
                         </td>
-                        <td className="py-2 px-2.5 text-right font-semibold tabular-nums whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-right font-bold tabular-nums whitespace-nowrap text-[var(--text-primary)]">
                           {formatRupiah(row.jumlah)}
                         </td>
-                        <td className="py-2 px-2.5 text-[#6B5B52] max-w-[120px] truncate">
+                        <td className="py-2.5 px-3 text-[var(--text-muted)] max-w-[120px] truncate">
                           {row.keterangan || '-'}
                         </td>
                       </>
                     )}
-                    <td className="py-2 px-2">
+                    <td className="py-2.5 px-2">
                       <div className="flex items-center justify-center gap-1">
                         <button
                           type="button"
                           onClick={() => openEditTxModal(type, row)}
                           aria-label={`Edit ${row.nama}`}
-                          className="p-1 rounded hover:bg-[#E7D8CD] text-[#4A3F39]"
+                          className="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
@@ -320,7 +331,7 @@ export function TransactionsView({
                           type="button"
                           onClick={() => onDeleteTransaction(type, row.id)}
                           aria-label={`Hapus ${row.nama}`}
-                          className="p-1 rounded hover:bg-red-100 text-red-700"
+                          className="p-1.5 rounded-lg hover:bg-red-500/10 text-[var(--negative)]"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -334,9 +345,13 @@ export function TransactionsView({
         </div>
 
         {/* Footer Total */}
-        <div className="bg-[#D7BBA8]/85 border-t border-[#6E5D53] px-3.5 py-2 flex items-center justify-between text-xs font-bold">
-          <span>Total</span>
-          <span className="tabular-nums text-sm">{formatRupiah(totalAmount)}</span>
+        <div className="bg-[var(--bg-subtle)] border-t border-[var(--border-subtle)] px-4 py-2.5 flex items-center justify-between text-xs font-bold">
+          <span className="text-[var(--text-secondary)] uppercase tracking-wider text-[11px]">
+            Total {title}
+          </span>
+          <span className="tabular-nums text-sm text-[var(--text-primary)]">
+            {formatRupiah(totalAmount)}
+          </span>
         </div>
       </div>
     );
@@ -348,25 +363,30 @@ export function TransactionsView({
       .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
 
     return (
-      <div className="gio-card flex flex-col shadow-xs">
-        <div className="gio-latte-header px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#316B4E] text-white shrink-0">
-              Tabel tagihan
+      <div className="moneta-card flex flex-col">
+        <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span
+              className={`w-2.5 h-2.5 rounded-full shrink-0 ${dotColorFor('tagihan')}`}
+            />
+            <h3 className="text-sm font-bold text-[var(--text-primary)] truncate">
+              Tagihan
+            </h3>
+            <span className="text-[11px] font-medium text-[var(--text-muted)]">
+              ({filteredBills.length})
             </span>
-            <h3 className="text-sm font-bold truncate">Tagihan</h3>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-xs font-bold tabular-nums bg-white/60 px-2 py-0.5 rounded-md border border-[#6E5D53]/40">
+            <span className="text-[11px] font-bold tabular-nums px-2.5 py-0.5 rounded-full bg-[var(--accent-emerald-soft)] text-[var(--accent-emerald)]">
               {formatPercent(summary.completionPct.tagihan)}
             </span>
             <button
               type="button"
               onClick={() => openAddModal('tagihan')}
-              className="inline-flex items-center gap-1 bg-[#316B4E] hover:bg-[#25523B] text-white text-xs font-semibold px-2.5 py-1 rounded-lg transition"
+              className="inline-flex items-center gap-1 moneta-btn-primary text-xs px-3 py-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
-              Tambah
+              Catat
             </button>
           </div>
         </div>
@@ -374,73 +394,71 @@ export function TransactionsView({
         <div className="overflow-x-auto">
           <table className="w-full text-xs border-collapse min-w-[440px]">
             <thead>
-              <tr className="gio-forest-header text-left">
-                <th className="py-2 px-2.5 text-center w-12">Check</th>
-                <th className="py-2 px-2.5">Tanggal</th>
-                <th className="py-2 px-2.5">Nama</th>
-                <th className="py-2 px-2.5 text-right">Jumlah</th>
-                <th className="py-2 px-2.5">Keterangan</th>
-                <th className="py-2 px-2 text-center w-16">Aksi</th>
+              <tr className="bg-[var(--bg-subtle)]/70 border-b border-[var(--border-subtle)] text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] text-left">
+                <th className="py-2.5 px-3 text-center w-14">Lunas</th>
+                <th className="py-2.5 px-3">Tanggal</th>
+                <th className="py-2.5 px-3">Nama</th>
+                <th className="py-2.5 px-3 text-right">Jumlah</th>
+                <th className="py-2.5 px-3">Keterangan</th>
+                <th className="py-2.5 px-2 text-center w-16">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDE3DB]">
+            <tbody className="divide-y divide-[var(--border-subtle)]/60">
               {filteredBills.length === 0 ? (
                 <tr>
                   <td
                     colSpan={6}
-                    className="py-6 text-center text-[#6B5B52] bg-[#FCF9F6]"
+                    className="py-7 text-center text-[var(--text-muted)]"
                   >
                     Belum ada tagihan bulan ini. Centang tagihan saat sudah
                     dibayar.
                   </td>
                 </tr>
               ) : (
-                filteredBills.map((row, idx) => (
+                filteredBills.map((row) => (
                   <tr
                     key={row.id}
-                    className={`${
-                      idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF6F2]'
-                    } hover:bg-[#F3E6DD]/50 transition-colors`}
+                    className="hover:bg-[var(--bg-hover)] transition-colors"
                   >
-                    <td className="py-2 px-2.5 text-center">
+                    <td className="py-2.5 px-3 text-center">
                       <button
                         type="button"
                         onClick={() => onToggleBill(row.id)}
                         aria-label={`Tandai ${row.nama}`}
-                        className={`w-5 h-5 rounded border inline-flex items-center justify-center transition ${
+                        className={`w-5 h-5 rounded-md border inline-flex items-center justify-center transition ${
                           row.checked
-                            ? 'bg-[#316B4E] border-[#316B4E] text-white'
-                            : 'bg-white border-[#6E5D53] text-transparent'
+                            ? 'bg-[var(--accent-emerald)] border-[var(--accent-emerald)] text-white'
+                            : 'bg-[var(--bg-canvas)] border-[var(--border-strong)] text-transparent'
                         }`}
                       >
                         <Check className="w-3.5 h-3.5" strokeWidth={3} />
                       </button>
                     </td>
-                    <td className="py-2 px-2.5 tabular-nums whitespace-nowrap text-[#4A3F39]">
+                    <td className="py-2.5 px-3 tabular-nums whitespace-nowrap text-[var(--text-secondary)]">
                       {formatDateDDMMYYYY(row.tanggal)}
                     </td>
                     <td
-                      className={`py-2 px-2.5 font-medium ${
+                      className={`py-2.5 px-3 font-semibold ${
                         row.checked
-                          ? 'text-[#1F1A17]'
-                          : 'text-[#6B5B52] line-through decoration-[#BFA08E]'
+                          ? 'text-[var(--text-primary)]'
+                          : 'text-[var(--text-muted)] line-through'
                       }`}
                     >
                       {row.nama}
                     </td>
-                    <td className="py-2 px-2.5 text-right font-semibold tabular-nums whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-right font-bold tabular-nums whitespace-nowrap text-[var(--text-primary)]">
                       {formatRupiah(row.jumlah)}
                     </td>
-                    <td className="py-2 px-2.5 text-[#6B5B52] max-w-[120px] truncate">
+                    <td className="py-2.5 px-3 text-[var(--text-muted)] max-w-[120px] truncate">
                       {row.keterangan || '-'}
                     </td>
-                    <td className="py-2 px-2">
+                    <td className="py-2.5 px-2">
                       <div className="flex items-center justify-center gap-1">
                         <button
                           type="button"
                           onClick={() => openEditBillModal(row)}
                           aria-label={`Edit ${row.nama}`}
-                          className="p-1 rounded hover:bg-[#E7D8CD] text-[#4A3F39]"
+                          className="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
@@ -448,7 +466,7 @@ export function TransactionsView({
                           type="button"
                           onClick={() => onDeleteBill(row.id)}
                           aria-label={`Hapus ${row.nama}`}
-                          className="p-1 rounded hover:bg-red-100 text-red-700"
+                          className="p-1.5 rounded-lg hover:bg-red-500/10 text-[var(--negative)]"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -461,9 +479,11 @@ export function TransactionsView({
           </table>
         </div>
 
-        <div className="bg-[#D7BBA8]/85 border-t border-[#6E5D53] px-3.5 py-2 flex items-center justify-between text-xs font-bold">
-          <span>Total (Sudah Dibayar)</span>
-          <span className="tabular-nums text-sm">
+        <div className="bg-[var(--bg-subtle)] border-t border-[var(--border-subtle)] px-4 py-2.5 flex items-center justify-between text-xs font-bold">
+          <span className="text-[var(--text-secondary)] uppercase tracking-wider text-[11px]">
+            Total Tagihan Lunas
+          </span>
+          <span className="tabular-nums text-sm text-[var(--text-primary)]">
             {formatRupiah(summary.tagihanActual)}
           </span>
         </div>
@@ -489,14 +509,11 @@ export function TransactionsView({
   return (
     <div className="space-y-4">
       {!embeddedMode && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Sub-tabs */}
-          <div className="flex items-center gap-1.5 bg-[#F3E6DD] border border-[#CBB8AC] p-1 rounded-xl overflow-x-auto">
+          <div className="flex items-center gap-1 bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-1 rounded-xl overflow-x-auto">
             {tabMeta.map((tab) => {
-              const active =
-                viewMode === 'single' || window.innerWidth < 1024
-                  ? activeSubTab === tab.id
-                  : activeSubTab === tab.id;
+              const active = activeSubTab === tab.id;
               return (
                 <button
                   key={tab.id}
@@ -508,8 +525,8 @@ export function TransactionsView({
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
                     active && viewMode === 'single'
-                      ? 'bg-[#316B4E] text-white shadow-2xs'
-                      : 'text-[#4A3F39] hover:bg-white/60'
+                      ? 'bg-[var(--accent-emerald)] text-white shadow-2xs'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
                   }`}
                 >
                   {tab.label}
@@ -521,8 +538,8 @@ export function TransactionsView({
               onClick={() => setViewMode('grid')}
               className={`hidden lg:inline-flex px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
                 viewMode === 'grid'
-                  ? 'bg-[#316B4E] text-white shadow-2xs'
-                  : 'text-[#4A3F39] hover:bg-white/60'
+                  ? 'bg-[var(--accent-emerald)] text-white shadow-2xs'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
               }`}
             >
               Semua (Grid 2×2)
@@ -531,13 +548,13 @@ export function TransactionsView({
 
           {/* Search box */}
           <div className="relative flex-1 sm:max-w-xs">
-            <Search className="w-4 h-4 text-[#6B5B52] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nama / kategori..."
-              className="w-full bg-white border border-[#CBB8AC] rounded-xl pl-9 pr-3 py-2 text-xs focus:outline-none focus:border-[#316B4E]"
+              placeholder="Cari nama atau kategori..."
+              className="w-full moneta-input pl-9 pr-3 py-2 text-xs"
             />
           </div>
         </div>
@@ -553,8 +570,8 @@ export function TransactionsView({
               onClick={() => setCategoryFilter('ALL')}
               className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition ${
                 categoryFilter === 'ALL'
-                  ? 'bg-[#D7BBA8] border-[#6E5D53] text-[#1F1A17]'
-                  : 'bg-white border-[#CBB8AC] text-[#6B5B52]'
+                  ? 'bg-[var(--accent-emerald)] border-[var(--accent-emerald)] text-white'
+                  : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
               }`}
             >
               Semua Kategori
@@ -566,8 +583,8 @@ export function TransactionsView({
                 onClick={() => setCategoryFilter(cat)}
                 className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition ${
                   categoryFilter === cat
-                    ? 'bg-[#D7BBA8] border-[#6E5D53] text-[#1F1A17]'
-                    : 'bg-white border-[#CBB8AC] text-[#6B5B52]'
+                    ? 'bg-[var(--accent-emerald)] border-[var(--accent-emerald)] text-white'
+                    : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
                 }`}
               >
                 {cat}
@@ -583,7 +600,6 @@ export function TransactionsView({
             {renderTransactionCard(
               'tabungan',
               'Tabungan',
-              'Tabel Tabungan',
               'Kategori',
               summary.tabunganActual,
               summary.completionPct.tabungan,
@@ -597,7 +613,6 @@ export function TransactionsView({
             {renderTransactionCard(
               'pengeluaran',
               'Pengeluaran',
-              'Tabel Pengeluaran',
               'Kategori',
               summary.pengeluaranActual,
               summary.completionPct.pengeluaran,
@@ -608,7 +623,6 @@ export function TransactionsView({
             {renderTransactionCard(
               'pemasukan',
               'Pemasukan',
-              'Tabel Pemasukan',
               'Jenis',
               summary.pemasukanActual,
               null,
@@ -616,14 +630,12 @@ export function TransactionsView({
             )}
           </div>
 
-          {/* On mobile/tablet when viewMode defaults to grid, show only activeSubTab */}
           {!embeddedMode && (
             <div className="lg:hidden">
               {activeSubTab === 'tabungan' &&
                 renderTransactionCard(
                   'tabungan',
                   'Tabungan',
-                  'Tabel Tabungan',
                   'Kategori',
                   summary.tabunganActual,
                   summary.completionPct.tabungan,
@@ -634,7 +646,6 @@ export function TransactionsView({
                 renderTransactionCard(
                   'pengeluaran',
                   'Pengeluaran',
-                  'Tabel Pengeluaran',
                   'Kategori',
                   summary.pengeluaranActual,
                   summary.completionPct.pengeluaran,
@@ -644,7 +655,6 @@ export function TransactionsView({
                 renderTransactionCard(
                   'pemasukan',
                   'Pemasukan',
-                  'Tabel Pemasukan',
                   'Jenis',
                   summary.pemasukanActual,
                   null,
@@ -659,7 +669,6 @@ export function TransactionsView({
             renderTransactionCard(
               'tabungan',
               'Tabungan',
-              'Tabel Tabungan',
               'Kategori',
               summary.tabunganActual,
               summary.completionPct.tabungan,
@@ -670,7 +679,6 @@ export function TransactionsView({
             renderTransactionCard(
               'pengeluaran',
               'Pengeluaran',
-              'Tabel Pengeluaran',
               'Kategori',
               summary.pengeluaranActual,
               summary.completionPct.pengeluaran,
@@ -680,7 +688,6 @@ export function TransactionsView({
             renderTransactionCard(
               'pemasukan',
               'Pemasukan',
-              'Tabel Pemasukan',
               'Jenis',
               summary.pemasukanActual,
               null,
@@ -695,7 +702,7 @@ export function TransactionsView({
           type="button"
           onClick={() => openAddModal(activeSubTab)}
           aria-label="Catat transaksi baru"
-          className="lg:hidden fixed right-4 bottom-20 z-30 w-13 h-13 rounded-full bg-[#316B4E] hover:bg-[#25523B] text-white shadow-lg flex items-center justify-center active:scale-95 transition"
+          className="lg:hidden fixed right-4 bottom-20 z-30 w-13 h-13 rounded-full bg-[var(--accent-emerald)] hover:bg-[var(--accent-emerald-hover)] text-white shadow-xl border border-[#D4AF6A]/40 flex items-center justify-center active:scale-95 transition"
         >
           <Plus className="w-6 h-6" />
         </button>
@@ -703,25 +710,25 @@ export function TransactionsView({
 
       {/* Add / Edit Transaction Modal */}
       {modal.open && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-[#FAF5F0] border border-[#6E5D53] rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md overflow-hidden shadow-xl">
-            <div className="bg-[#D7BBA8] border-b border-[#6E5D53] px-4 py-3 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#1F1A17] capitalize">
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="moneta-card rounded-b-none sm:rounded-2xl w-full sm:max-w-md shadow-2xl">
+            <div className="px-5 py-3.5 border-b border-[var(--border-subtle)] flex items-center justify-between">
+              <h3 className="text-sm font-bold text-[var(--text-primary)] capitalize">
                 {modal.editingId ? 'Edit' : 'Catat'} {modal.kind}
               </h3>
               <button
                 type="button"
                 onClick={() => setModal((p) => ({ ...p, open: false }))}
-                className="p-1 rounded-full hover:bg-black/10"
+                className="p-1.5 rounded-full hover:bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmitModal} className="p-4 space-y-3">
+            <form onSubmit={handleSubmitModal} className="p-5 space-y-3.5">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold mb-1">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                     Tanggal
                   </label>
                   <input
@@ -731,13 +738,13 @@ export function TransactionsView({
                     onChange={(e) =>
                       setModal((p) => ({ ...p, tanggal: e.target.value }))
                     }
-                    className="w-full bg-white border border-[#CBB8AC] rounded-lg px-2.5 py-2 text-xs focus:outline-none focus:border-[#316B4E]"
+                    className="w-full moneta-input px-3 py-2 text-xs"
                   />
                 </div>
 
                 {modal.kind !== 'tagihan' ? (
                   <div>
-                    <label className="block text-xs font-semibold mb-1">
+                    <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                       {modal.kind === 'pemasukan' ? 'Jenis' : 'Kategori'}
                     </label>
                     <select
@@ -745,7 +752,7 @@ export function TransactionsView({
                       onChange={(e) =>
                         setModal((p) => ({ ...p, kategori: e.target.value }))
                       }
-                      className="w-full bg-white border border-[#CBB8AC] rounded-lg px-2.5 py-2 text-xs focus:outline-none focus:border-[#316B4E]"
+                      className="w-full moneta-input px-3 py-2 text-xs"
                     >
                       {modalCategories.map((c) => (
                         <option key={c} value={c}>
@@ -755,15 +762,15 @@ export function TransactionsView({
                     </select>
                   </div>
                 ) : (
-                  <div className="flex items-end pb-1">
-                    <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                  <div className="flex items-end pb-2">
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={modal.checked}
                         onChange={(e) =>
                           setModal((p) => ({ ...p, checked: e.target.checked }))
                         }
-                        className="w-4 h-4 accent-[#316B4E]"
+                        className="w-4 h-4 accent-[#134E3A]"
                       />
                       Sudah Dibayar
                     </label>
@@ -772,7 +779,7 @@ export function TransactionsView({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold mb-1">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                   Nama Transaksi
                 </label>
                 <input
@@ -789,16 +796,16 @@ export function TransactionsView({
                         ? 'Contoh: Bayar Kos'
                         : 'Nama transaksi'
                   }
-                  className="w-full bg-white border border-[#CBB8AC] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#316B4E]"
+                  className="w-full moneta-input px-3.5 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold mb-1">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                   Jumlah (Rp)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#6B5B52]">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-[var(--text-muted)]">
                     Rp
                   </span>
                   <input
@@ -814,13 +821,13 @@ export function TransactionsView({
                       }));
                     }}
                     placeholder="30.000"
-                    className="w-full bg-white border border-[#CBB8AC] rounded-lg pl-9 pr-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:border-[#316B4E]"
+                    className="w-full moneta-input pl-10 pr-3.5 py-2.5 text-sm font-semibold tabular-nums"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold mb-1">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                   Keterangan (Opsional)
                 </label>
                 <input
@@ -830,21 +837,21 @@ export function TransactionsView({
                     setModal((p) => ({ ...p, keterangan: e.target.value }))
                   }
                   placeholder="Catatan singkat..."
-                  className="w-full bg-white border border-[#CBB8AC] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#316B4E]"
+                  className="w-full moneta-input px-3.5 py-2 text-xs"
                 />
               </div>
 
-              <div className="flex items-center gap-2 pt-2">
+              <div className="flex items-center gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setModal((p) => ({ ...p, open: false }))}
-                  className="flex-1 bg-[#F3E6DD] border border-[#CBB8AC] text-[#1F1A17] text-xs font-semibold py-2.5 rounded-xl"
+                  className="flex-1 moneta-btn-secondary text-xs py-2.5"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 bg-[#316B4E] hover:bg-[#25523B] text-white text-xs font-semibold py-2.5 rounded-xl"
+                  className="flex-1 moneta-btn-primary text-xs py-2.5"
                 >
                   Simpan
                 </button>
@@ -856,4 +863,3 @@ export function TransactionsView({
     </div>
   );
 }
-
