@@ -2,6 +2,7 @@ node_modules/
 dist/
 dist-electron/
 release-output/
+.vercel/
 android/app/build/
 android/build/
 android/.gradle/
@@ -15,3 +16,5 @@ android/keystore.properties
 Thumbs.db
 *.log
 
+
+.vercel

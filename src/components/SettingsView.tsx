@@ -346,6 +346,20 @@ export function SettingsView({
           </div>
 
           <div className="p-4 space-y-3 text-xs">
+            {typeof window !== 'undefined' &&
+              window.location.hostname.endsWith('vercel.app') && (
+                <div className="bg-[var(--accent-emerald-soft)] border border-[var(--accent-emerald)]/30 rounded-xl p-3 text-[var(--text-primary)]">
+                  <div className="font-bold text-[var(--accent-emerald)]">
+                    Live Web Update Aktif (Vercel)
+                  </div>
+                  <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                    Update tampilan & fitur berjalan otomatis lewat Vercel setiap
+                    kali aplikasi dibuka saat online, tanpa perlu install ulang
+                    APK/EXE.
+                  </p>
+                </div>
+              )}
+
             <div className="flex items-center justify-between gap-2 bg-[var(--bg-subtle)]/70 border border-[var(--border-subtle)] rounded-xl p-3">
               <div>
                 <div className="font-semibold text-[var(--text-primary)]">

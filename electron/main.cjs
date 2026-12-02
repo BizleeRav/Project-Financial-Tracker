@@ -2,6 +2,8 @@ const { app, BrowserWindow, ipcMain, Menu, shell } = require('electron');
 const path = require('node:path');
 const { autoUpdater } = require('electron-updater');
 
+const LIVE_APP_URL = 'https://moneta-financial-tracker.vercel.app';
+
 let mainWindow = null;
 
 function sendUpdateEvent(payload) {
@@ -41,7 +43,13 @@ function createWindow() {
   if (devUrl) {
     mainWindow.loadURL(devUrl);
   } else {
-    mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+    let fellBackToLocal = false;
+    mainWindow.webContents.on('did-fail-load', (_event, errorCode) => {
+      if (fellBackToLocal || errorCode === -3) return;
+      fellBackToLocal = true;
+      mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+    });
+    mainWindow.loadURL(LIVE_APP_URL);
   }
 }
 
