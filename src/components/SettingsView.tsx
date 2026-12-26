@@ -38,7 +38,9 @@ import {
   getPlatformLabel,
   getRuntimePlatform,
   installDownloadedDesktopUpdate,
+  isRunningLiveVercel,
   performAppUpdate,
+  refreshLiveApp,
 } from '../utils/updater';
 
 interface SettingsViewProps {
@@ -83,6 +85,7 @@ export function SettingsView({
   );
   const [downloadPct, setDownloadPct] = useState<number | null>(null);
   const [readyDesktopRestart, setReadyDesktopRestart] = useState(false);
+  const [refreshingLive, setRefreshingLive] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   // Cloud Sync Auth form state
@@ -96,6 +99,7 @@ export function SettingsView({
   } | null>(null);
 
   const runtimePlatform = getRuntimePlatform();
+  const isLiveVercel = isRunningLiveVercel();
   const currentTheme = state.profile.theme ?? 'light';
 
   const handleCloudAuthSubmit = async (e: React.FormEvent) => {
@@ -625,7 +629,9 @@ export function SettingsView({
             <div className="flex items-center gap-2">
               <RefreshCw className="w-4 h-4 text-[var(--accent-emerald)]" />
               <span className="text-sm font-bold text-[var(--text-primary)]">
-                Update Otomatis (GitHub)
+                {isLiveVercel
+                  ? 'Live Web Update Aktif (Vercel)'
+                  : 'Update Otomatis (GitHub)'}
               </span>
             </div>
             <span className="text-[11px] font-semibold moneta-pill px-2.5 py-0.5">
@@ -634,115 +640,146 @@ export function SettingsView({
           </div>
 
           <div className="p-4 space-y-3 text-xs">
-            {typeof window !== 'undefined' &&
-              window.location.hostname.endsWith('vercel.app') && (
+            {isLiveVercel ? (
+              <>
                 <div className="bg-[var(--accent-emerald-soft)] border border-[var(--accent-emerald)]/30 rounded-xl p-3 text-[var(--text-primary)]">
                   <div className="font-bold text-[var(--accent-emerald)]">
                     Live Web Update Aktif (Vercel)
                   </div>
-                  <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
-                    Update tampilan & fitur berjalan otomatis lewat Vercel setiap
-                    kali aplikasi dibuka saat online, tanpa perlu install ulang
-                    APK/EXE.
+                  <p className="text-[11px] text-[var(--text-secondary)] mt-0.5 leading-relaxed">
+                    Update tampilan & fitur masuk otomatis setiap kali aplikasi
+                    dibuka saat online, tanpa perlu install ulang APK atau EXE.
                   </p>
                 </div>
-              )}
 
-            <div className="flex items-center justify-between gap-2 bg-[var(--bg-subtle)]/70 border border-[var(--border-subtle)] rounded-xl p-3">
-              <div>
-                <div className="font-semibold text-[var(--text-primary)]">
-                  Repository Sumber Update
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setRefreshingLive(true);
+                    await refreshLiveApp();
+                  }}
+                  disabled={refreshingLive}
+                  className="w-full inline-flex items-center justify-center gap-2 moneta-btn-primary py-2.5 px-4 disabled:opacity-60"
+                >
+                  <RefreshCw
+                    className={`w-4 h-4 ${refreshingLive ? 'animate-spin' : ''}`}
+                  />
+                  {refreshingLive
+                    ? 'Menyegarkan...'
+                    : 'Segarkan Versi Terbaru'}
+                </button>
+
+                <div className="pt-1 text-center">
+                  <a
+                    href={`https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--accent-emerald)] hover:underline transition"
+                  >
+                    Halaman Download Installer (untuk dibagikan ke perangkat baru)
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
                 </div>
-                <div className="text-[var(--text-secondary)]">
-                  {GITHUB_OWNER}/{GITHUB_REPO}
+              </>
+            ) : (
+              <>
+                <div className="flex items-center justify-between gap-2 bg-[var(--bg-subtle)]/70 border border-[var(--border-subtle)] rounded-xl p-3">
+                  <div>
+                    <div className="font-semibold text-[var(--text-primary)]">
+                      Repository Sumber Update
+                    </div>
+                    <div className="text-[var(--text-secondary)]">
+                      {GITHUB_OWNER}/{GITHUB_REPO}
+                    </div>
+                  </div>
+                  <a
+                    href={`https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[var(--accent-emerald)] font-semibold hover:underline"
+                  >
+                    Buka <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
                 </div>
-              </div>
-              <a
-                href={`https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[var(--accent-emerald)] font-semibold hover:underline"
-              >
-                Buka <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
 
-            <label className="flex items-center justify-between gap-3 cursor-pointer py-1">
-              <span className="font-medium text-[var(--text-primary)]">
-                Cek update otomatis saat aplikasi dibuka
-              </span>
-              <input
-                type="checkbox"
-                checked={state.profile.autoCheckUpdate}
-                onChange={(e) =>
-                  onUpdateProfile({ autoCheckUpdate: e.target.checked })
-                }
-                className="w-4 h-4 accent-[#134E3A]"
-              />
-            </label>
+                <label className="flex items-center justify-between gap-3 cursor-pointer py-1">
+                  <span className="font-medium text-[var(--text-primary)]">
+                    Cek update otomatis saat aplikasi dibuka
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={state.profile.autoCheckUpdate}
+                    onChange={(e) =>
+                      onUpdateProfile({ autoCheckUpdate: e.target.checked })
+                    }
+                    className="w-4 h-4 accent-[#134E3A]"
+                  />
+                </label>
 
-            <button
-              type="button"
-              onClick={handleCheckUpdate}
-              disabled={checkingUpdate}
-              className="w-full inline-flex items-center justify-center gap-2 moneta-btn-primary py-2.5 px-4 disabled:opacity-60"
-            >
-              <RefreshCw
-                className={`w-4 h-4 ${checkingUpdate ? 'animate-spin' : ''}`}
-              />
-              {checkingUpdate
-                ? 'Memeriksa Rilis GitHub...'
-                : 'Cek Update Sekarang'}
-            </button>
+                <button
+                  type="button"
+                  onClick={handleCheckUpdate}
+                  disabled={checkingUpdate}
+                  className="w-full inline-flex items-center justify-center gap-2 moneta-btn-primary py-2.5 px-4 disabled:opacity-60"
+                >
+                  <RefreshCw
+                    className={`w-4 h-4 ${checkingUpdate ? 'animate-spin' : ''}`}
+                  />
+                  {checkingUpdate
+                    ? 'Memeriksa Rilis GitHub...'
+                    : 'Cek Update Sekarang'}
+                </button>
 
-            {updateResult && (
-              <div className="bg-[var(--bg-subtle)] border border-[var(--border-subtle)] rounded-xl p-3 space-y-2">
-                {updateResult.status === 'up_to_date' && (
-                  <p className="font-semibold text-[var(--positive)]">
-                    Aplikasi sudah versi terbaru (v{updateResult.currentVersion}
-                    ).
-                  </p>
-                )}
-                {updateResult.status === 'no_release' && (
-                  <p className="text-[var(--text-secondary)]">
-                    Belum ada rilis di GitHub Releases. Buat tag rilis (mis.{' '}
-                    <code>v1.0.1</code>) untuk memicu update otomatis di Android
-                    & Laptop.
-                  </p>
-                )}
-                {updateResult.status === 'error' && (
-                  <p className="text-[var(--negative)]">
-                    Gagal memeriksa update: {updateResult.errorMessage}
-                  </p>
-                )}
-                {updateResult.status === 'update_available' && (
-                  <div className="space-y-2">
-                    <p className="font-bold text-[var(--text-primary)]">
-                      Versi baru v{updateResult.latestVersion} tersedia!
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handleDownloadUpdate}
-                      disabled={downloadPct !== null}
-                      className="inline-flex items-center gap-1.5 moneta-btn-primary px-3.5 py-2"
-                    >
-                      {readyDesktopRestart ? (
-                        <>
-                          <RotateCw className="w-3.5 h-3.5" />
-                          Restart & Pasang
-                        </>
-                      ) : (
-                        <>
-                          <Download className="w-3.5 h-3.5" />
-                          {downloadPct !== null
-                            ? `Mengunduh ${downloadPct}%`
-                            : 'Download & Install Update'}
-                        </>
-                      )}
-                    </button>
+                {updateResult && (
+                  <div className="bg-[var(--bg-subtle)] border border-[var(--border-subtle)] rounded-xl p-3 space-y-2">
+                    {updateResult.status === 'up_to_date' && (
+                      <p className="font-semibold text-[var(--positive)]">
+                        Aplikasi sudah versi terbaru (v
+                        {updateResult.currentVersion}).
+                      </p>
+                    )}
+                    {updateResult.status === 'no_release' && (
+                      <p className="text-[var(--text-secondary)]">
+                        Belum ada rilis di GitHub Releases. Buat tag rilis (mis.{' '}
+                        <code>v1.0.1</code>) untuk memicu update otomatis di
+                        Android & Laptop.
+                      </p>
+                    )}
+                    {updateResult.status === 'error' && (
+                      <p className="text-[var(--negative)]">
+                        Gagal memeriksa update: {updateResult.errorMessage}
+                      </p>
+                    )}
+                    {updateResult.status === 'update_available' && (
+                      <div className="space-y-2">
+                        <p className="font-bold text-[var(--text-primary)]">
+                          Versi baru v{updateResult.latestVersion} tersedia!
+                        </p>
+                        <button
+                          type="button"
+                          onClick={handleDownloadUpdate}
+                          disabled={downloadPct !== null}
+                          className="inline-flex items-center gap-1.5 moneta-btn-primary px-3.5 py-2"
+                        >
+                          {readyDesktopRestart ? (
+                            <>
+                              <RotateCw className="w-3.5 h-3.5" />
+                              Restart & Pasang
+                            </>
+                          ) : (
+                            <>
+                              <Download className="w-3.5 h-3.5" />
+                              {downloadPct !== null
+                                ? `Mengunduh ${downloadPct}%`
+                                : 'Download & Install Update'}
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
-              </div>
+              </>
             )}
           </div>
         </div>

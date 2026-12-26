@@ -51,6 +51,27 @@ export function getRuntimePlatform(): RuntimePlatform {
   return 'web';
 }
 
+export function isRunningLiveVercel(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    window.location.hostname.endsWith('vercel.app')
+  );
+}
+
+export async function refreshLiveApp(): Promise<void> {
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    try {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.update()));
+    } catch {
+      // Abaikan error update SW, tetap reload untuk mengambil versi terbaru
+    }
+  }
+  if (typeof window !== 'undefined') {
+    window.location.reload();
+  }
+}
+
 export function getPlatformLabel(platform: RuntimePlatform): string {
   if (platform === 'desktop') return 'Desktop (Windows)';
   if (platform === 'android') return 'Android APK';

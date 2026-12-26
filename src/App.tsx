@@ -52,6 +52,7 @@ import { isSupabaseConfigured, supabase } from './utils/supabase';
 import {
   type UpdateCheckResult,
   checkForGitHubUpdate,
+  isRunningLiveVercel,
 } from './utils/updater';
 
 type MainTab = 'dashboard' | 'transaksi' | 'goals' | 'settings';
@@ -101,7 +102,7 @@ export function App() {
     loadAppState().then((loaded) => {
       if (!active) return;
       setState(loaded);
-      if (loaded.profile.autoCheckUpdate) {
+      if (loaded.profile.autoCheckUpdate && !isRunningLiveVercel()) {
         checkForGitHubUpdate().then((res) => {
           if (active && res.status === 'update_available') {
             setPendingUpdate(res);
