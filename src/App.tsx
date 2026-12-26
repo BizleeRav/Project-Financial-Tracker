@@ -1,14 +1,18 @@
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
+import type { User } from '@supabase/supabase-js';
 import {
+  Cloud,
+  CloudOff,
   LayoutDashboard,
   ListChecks,
+  Loader2,
   Moon,
   Settings,
   Sun,
   Target,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DashboardView } from './components/DashboardView';
 import { GoalTrackerView } from './components/GoalTrackerView';
 import { HeaderBanner } from './components/HeaderBanner';
@@ -32,16 +36,26 @@ import type {
 } from './types/finance';
 import { calculatePeriodSummary } from './utils/calculations';
 import {
+  fetchCloudState,
+  getSyncSignature,
+  mergeCloudPayloadIntoState,
+  pushCloudState,
+  signOutCloud,
+  subscribeCloudState,
+} from './utils/cloudSync';
+import {
   importStateFromJson,
   loadAppState,
   saveAppState,
 } from './utils/storage';
+import { isSupabaseConfigured, supabase } from './utils/supabase';
 import {
   type UpdateCheckResult,
   checkForGitHubUpdate,
 } from './utils/updater';
 
 type MainTab = 'dashboard' | 'transaksi' | 'goals' | 'settings';
+export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';
 
 export function App() {
   const [state, setState] = useState<AppState | null>(null);
@@ -51,7 +65,22 @@ export function App() {
     null
   );
 
+  // Cloud Sync state
+  const [cloudUser, setCloudUser] = useState<User | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('local');
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+
+  const hydratedUserIdRef = useRef<string | null>(null);
+  const lastSyncedSigRef = useRef<string>('');
+  const pushTimerRef = useRef<number | null>(null);
+  const latestStateRef = useRef<AppState | null>(null);
+
   const activeTheme = state?.profile.theme ?? 'light';
+
+  useEffect(() => {
+    latestStateRef.current = state;
+  }, [state]);
 
   // Apply Light/Dark theme attribute & native Android StatusBar styling
   useEffect(() => {
@@ -85,11 +114,243 @@ export function App() {
     };
   }, []);
 
-  // Persist every state change automatically to local device IndexedDB
+  // Listen to Supabase Auth session
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    let active = true;
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      setCloudUser(data.session?.user ?? null);
+    });
+
+    const { data: authSub } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        if (!active) return;
+        const nextUser = session?.user ?? null;
+        setCloudUser(nextUser);
+        if (!nextUser) {
+          hydratedUserIdRef.current = null;
+          lastSyncedSigRef.current = '';
+          setSyncStatus('local');
+          setLastSyncedAt(null);
+          setSyncError(null);
+        }
+      }
+    );
+
+    return () => {
+      active = false;
+      authSub.subscription.unsubscribe();
+    };
+  }, []);
+
+  // Initial pull/push + real-time subscription when signed in
+  useEffect(() => {
+    const currentState = latestStateRef.current;
+    if (!cloudUser || !currentState) return;
+    const deviceId = currentState.profile.deviceId;
+    const userId = cloudUser.id;
+    let cancelled = false;
+
+    const hydrate = async () => {
+      if (!navigator.onLine) {
+        setSyncStatus('offline');
+        return;
+      }
+      setSyncStatus('syncing');
+      setSyncError(null);
+      try {
+        const remote = await fetchCloudState(userId);
+        if (cancelled) return;
+        if (remote) {
+          setState((prev) => {
+            if (!prev) return prev;
+            const merged = mergeCloudPayloadIntoState(prev, remote.payload);
+            lastSyncedSigRef.current = getSyncSignature(merged);
+            return merged;
+          });
+          setLastSyncedAt(remote.updatedAt);
+        } else {
+          const base = latestStateRef.current;
+          if (base) {
+            const { updatedAt } = await pushCloudState(userId, base);
+            if (cancelled) return;
+            lastSyncedSigRef.current = getSyncSignature(base);
+            setLastSyncedAt(updatedAt);
+          }
+        }
+        hydratedUserIdRef.current = userId;
+        setSyncStatus('synced');
+      } catch (err) {
+        if (cancelled) return;
+        setSyncStatus('error');
+        setSyncError(
+          err instanceof Error ? err.message : 'Gagal menyinkronkan data.'
+        );
+      }
+    };
+
+    hydrate();
+
+    const unsubscribe = subscribeCloudState(
+      userId,
+      deviceId,
+      (remotePayload, updatedAt) => {
+        if (cancelled) return;
+        setState((prev) => {
+          if (!prev) return prev;
+          const merged = mergeCloudPayloadIntoState(prev, remotePayload);
+          lastSyncedSigRef.current = getSyncSignature(merged);
+          return merged;
+        });
+        setLastSyncedAt(updatedAt);
+        setSyncStatus('synced');
+        setSyncError(null);
+      }
+    );
+
+    const handleOnline = () => {
+      const latest = latestStateRef.current;
+      if (!latest || hydratedUserIdRef.current !== userId) return;
+      const sig = getSyncSignature(latest);
+      if (sig === lastSyncedSigRef.current) {
+        setSyncStatus('synced');
+        return;
+      }
+      setSyncStatus('syncing');
+      pushCloudState(userId, latest)
+        .then(({ updatedAt }) => {
+          if (cancelled) return;
+          lastSyncedSigRef.current = sig;
+          setLastSyncedAt(updatedAt);
+          setSyncStatus('synced');
+          setSyncError(null);
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          setSyncStatus('error');
+          setSyncError(
+            err instanceof Error ? err.message : 'Gagal sinkron saat online.'
+          );
+        });
+    };
+
+    const handleOffline = () => {
+      setSyncStatus('offline');
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [cloudUser, state !== null]);
+
+  // Persist every state change automatically to local device IndexedDB + debounced Cloud push
   useEffect(() => {
     if (!state) return;
     saveAppState(state);
-  }, [state]);
+
+    if (!cloudUser || hydratedUserIdRef.current !== cloudUser.id) return;
+    const sig = getSyncSignature(state);
+    if (sig === lastSyncedSigRef.current) return;
+
+    if (!navigator.onLine) {
+      setSyncStatus('offline');
+      return;
+    }
+
+    if (pushTimerRef.current !== null) {
+      window.clearTimeout(pushTimerRef.current);
+    }
+
+    setSyncStatus('syncing');
+    pushTimerRef.current = window.setTimeout(() => {
+      pushTimerRef.current = null;
+      const latest = latestStateRef.current;
+      if (!latest) return;
+      const latestSig = getSyncSignature(latest);
+      pushCloudState(cloudUser.id, latest)
+        .then(({ updatedAt }) => {
+          lastSyncedSigRef.current = latestSig;
+          setLastSyncedAt(updatedAt);
+          setSyncStatus('synced');
+          setSyncError(null);
+        })
+        .catch((err) => {
+          setSyncStatus('error');
+          setSyncError(
+            err instanceof Error ? err.message : 'Gagal mengirim ke cloud.'
+          );
+        });
+    }, 700);
+
+    return () => {
+      if (pushTimerRef.current !== null) {
+        window.clearTimeout(pushTimerRef.current);
+        pushTimerRef.current = null;
+      }
+    };
+  }, [state, cloudUser]);
+
+  const handleManualPullCloud = useCallback(async () => {
+    if (!cloudUser) return;
+    setSyncStatus('syncing');
+    setSyncError(null);
+    try {
+      const remote = await fetchCloudState(cloudUser.id);
+      if (remote) {
+        setState((prev) => {
+          if (!prev) return prev;
+          const merged = mergeCloudPayloadIntoState(prev, remote.payload);
+          lastSyncedSigRef.current = getSyncSignature(merged);
+          return merged;
+        });
+        setLastSyncedAt(remote.updatedAt);
+      }
+      setSyncStatus('synced');
+    } catch (err) {
+      setSyncStatus('error');
+      setSyncError(
+        err instanceof Error ? err.message : 'Gagal menarik data dari cloud.'
+      );
+      throw err;
+    }
+  }, [cloudUser]);
+
+  const handleManualPushCloud = useCallback(async () => {
+    if (!cloudUser || !latestStateRef.current) return;
+    setSyncStatus('syncing');
+    setSyncError(null);
+    try {
+      const current = latestStateRef.current;
+      const { updatedAt } = await pushCloudState(cloudUser.id, current);
+      lastSyncedSigRef.current = getSyncSignature(current);
+      setLastSyncedAt(updatedAt);
+      setSyncStatus('synced');
+    } catch (err) {
+      setSyncStatus('error');
+      setSyncError(
+        err instanceof Error ? err.message : 'Gagal mengirim data ke cloud.'
+      );
+      throw err;
+    }
+  }, [cloudUser]);
+
+  const handleSignOutCloud = useCallback(async () => {
+    await signOutCloud();
+    hydratedUserIdRef.current = null;
+    lastSyncedSigRef.current = '';
+    setCloudUser(null);
+    setSyncStatus('local');
+    setLastSyncedAt(null);
+    setSyncError(null);
+  }, []);
 
   const currentPeriod: MonthPeriodData | null = useMemo(() => {
     if (!state) return null;
@@ -357,6 +618,38 @@ export function App() {
 
             <button
               type="button"
+              onClick={() => setActiveTab('settings')}
+              title="Status Cloud Sync — klik untuk mengatur"
+              className={`h-9 px-2.5 sm:px-3 rounded-xl border inline-flex items-center gap-1.5 text-[11px] font-semibold transition ${
+                cloudUser && syncStatus === 'synced'
+                  ? 'bg-[var(--accent-emerald-soft)] border-[var(--accent-emerald)]/35 text-[var(--accent-emerald)]'
+                  : syncStatus === 'error'
+                    ? 'bg-red-500/10 border-red-500/30 text-[var(--negative)]'
+                    : 'bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
+              }`}
+            >
+              {syncStatus === 'syncing' ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : syncStatus === 'offline' ? (
+                <CloudOff className="w-3.5 h-3.5" />
+              ) : (
+                <Cloud className="w-3.5 h-3.5" />
+              )}
+              <span className="hidden sm:inline">
+                {!cloudUser
+                  ? 'Login Sync'
+                  : syncStatus === 'syncing'
+                    ? 'Menyinkron...'
+                    : syncStatus === 'offline'
+                      ? 'Offline'
+                      : syncStatus === 'error'
+                        ? 'Gagal Sync'
+                        : 'Sync Aktif'}
+              </span>
+            </button>
+
+            <button
+              type="button"
               onClick={handleToggleTheme}
               aria-label="Ganti mode terang/gelap"
               title={
@@ -433,6 +726,13 @@ export function App() {
         {activeTab === 'settings' && (
           <SettingsView
             state={state}
+            cloudUserEmail={cloudUser?.email ?? null}
+            syncStatus={syncStatus}
+            lastSyncedAt={lastSyncedAt}
+            syncError={syncError}
+            onManualPullCloud={handleManualPullCloud}
+            onManualPushCloud={handleManualPushCloud}
+            onSignOutCloud={handleSignOutCloud}
             onUpdateCategories={handleUpdateCategories}
             onUpdateProfile={handleUpdateProfile}
             onImportState={handleImportState}

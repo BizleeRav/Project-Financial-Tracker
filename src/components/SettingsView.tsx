@@ -1,7 +1,10 @@
 import {
   BookOpen,
+  Cloud,
+  CloudOff,
   Download,
   ExternalLink,
+  LogOut,
   Moon,
   Palette,
   Plus,
@@ -15,6 +18,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useState } from 'react';
+import type { SyncStatus } from '../App';
 import {
   APP_VERSION,
   GITHUB_OWNER,
@@ -25,7 +29,9 @@ import type {
   CategoryConfig,
   TransactionType,
 } from '../types/finance';
+import { signInWithEmail, signUpWithEmail } from '../utils/cloudSync';
 import { exportStateToJson } from '../utils/storage';
+import { isSupabaseConfigured } from '../utils/supabase';
 import {
   type UpdateCheckResult,
   checkForGitHubUpdate,
@@ -37,6 +43,13 @@ import {
 
 interface SettingsViewProps {
   state: AppState;
+  cloudUserEmail: string | null;
+  syncStatus: SyncStatus;
+  lastSyncedAt: string | null;
+  syncError: string | null;
+  onManualPullCloud: () => Promise<void>;
+  onManualPushCloud: () => Promise<void>;
+  onSignOutCloud: () => Promise<void>;
   onUpdateCategories: (next: CategoryConfig) => void;
   onUpdateProfile: (patch: Partial<AppState['profile']>) => void;
   onImportState: (jsonText: string) => void;
@@ -47,6 +60,13 @@ interface SettingsViewProps {
 
 export function SettingsView({
   state,
+  cloudUserEmail,
+  syncStatus,
+  lastSyncedAt,
+  syncError,
+  onManualPullCloud,
+  onManualPushCloud,
+  onSignOutCloud,
   onUpdateCategories,
   onUpdateProfile,
   onImportState,
@@ -65,8 +85,72 @@ export function SettingsView({
   const [readyDesktopRestart, setReadyDesktopRestart] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
+  // Cloud Sync Auth form state
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authMessage, setAuthMessage] = useState<{
+    kind: 'ok' | 'error';
+    text: string;
+  } | null>(null);
+
   const runtimePlatform = getRuntimePlatform();
   const currentTheme = state.profile.theme ?? 'light';
+
+  const handleCloudAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || !password) return;
+    setAuthBusy(true);
+    setAuthMessage(null);
+    try {
+      if (authMode === 'login') {
+        const res = await signInWithEmail(email, password);
+        if (res.error) {
+          setAuthMessage({ kind: 'error', text: res.error });
+        } else {
+          setAuthMessage({
+            kind: 'ok',
+            text: 'Berhasil masuk! Data Anda otomatis disinkronkan.',
+          });
+          setPassword('');
+        }
+      } else {
+        const res = await signUpWithEmail(email, password);
+        if (res.error) {
+          setAuthMessage({ kind: 'error', text: res.error });
+        } else if (res.needsEmailConfirmation) {
+          setAuthMessage({
+            kind: 'ok',
+            text: 'Akun dibuat! Cek kotak masuk email Anda untuk konfirmasi lalu login di HP & Laptop.',
+          });
+          setAuthMode('login');
+        } else {
+          setAuthMessage({
+            kind: 'ok',
+            text: 'Akun berhasil dibuat & Cloud Sync aktif!',
+          });
+          setPassword('');
+        }
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const formatLastSync = (iso: string | null) => {
+    if (!iso) return 'Belum pernah';
+    try {
+      return new Date(iso).toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch {
+      return iso;
+    }
+  };
 
   const handleAddCategory = (e: React.FormEvent) => {
     e.preventDefault();
@@ -329,8 +413,212 @@ export function SettingsView({
         </div>
       </div>
 
-      {/* Right: Auto Update GitHub + Per-Device Local Data */}
+      {/* Right: Cloud Sync + Auto Update GitHub + Per-Device Local Data */}
       <div className="lg:col-span-6 space-y-4">
+        {/* Cloud Sync Card (HP <-> Laptop Real-Time) */}
+        <div className="moneta-card">
+          <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              {syncStatus === 'offline' ? (
+                <CloudOff className="w-4 h-4 text-[var(--accent-gold)]" />
+              ) : (
+                <Cloud className="w-4 h-4 text-[var(--accent-emerald)]" />
+              )}
+              <span className="text-sm font-bold text-[var(--text-primary)]">
+                Cloud Sync (HP ↔ Laptop)
+              </span>
+            </div>
+            <span
+              className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                cloudUserEmail && syncStatus === 'synced'
+                  ? 'bg-[var(--accent-emerald-soft)] text-[var(--accent-emerald)]'
+                  : 'moneta-pill'
+              }`}
+            >
+              {!cloudUserEmail
+                ? 'Mode Lokal'
+                : syncStatus === 'syncing'
+                  ? 'Menyinkron...'
+                  : syncStatus === 'offline'
+                    ? 'Offline'
+                    : syncStatus === 'error'
+                      ? 'Perlu Cek'
+                      : 'Real-time Aktif'}
+            </span>
+          </div>
+
+          <div className="p-4 space-y-3 text-xs">
+            {!isSupabaseConfigured ? (
+              <div className="bg-[var(--bg-subtle)] border border-[var(--border-subtle)] rounded-xl p-3 text-[var(--text-secondary)]">
+                Cloud Sync belum dikonfigurasi pada build ini.
+              </div>
+            ) : cloudUserEmail ? (
+              <div className="space-y-3">
+                <div className="bg-[var(--accent-emerald-soft)] border border-[var(--accent-emerald)]/30 rounded-xl p-3 space-y-1">
+                  <div className="font-bold text-[var(--text-primary)]">
+                    {cloudUserEmail}
+                  </div>
+                  <div className="text-[11px] text-[var(--text-secondary)]">
+                    Terakhir sinkron: {formatLastSync(lastSyncedAt)}
+                  </div>
+                  <div className="text-[11px] text-[var(--text-muted)]">
+                    Masuk dengan akun ini di HP & Laptop agar semua transaksi
+                    selalu sama secara otomatis. Tema & nama perangkat tetap
+                    mandiri.
+                  </div>
+                </div>
+
+                {syncError && (
+                  <div className="text-[11px] text-[var(--negative)] bg-red-500/10 border border-red-500/25 rounded-lg px-3 py-2">
+                    {syncError}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={authBusy || syncStatus === 'syncing'}
+                    onClick={async () => {
+                      setAuthBusy(true);
+                      setAuthMessage(null);
+                      try {
+                        await onManualPullCloud();
+                        setAuthMessage({
+                          kind: 'ok',
+                          text: 'Data terbaru berhasil ditarik dari cloud.',
+                        });
+                      } catch {
+                        // Error already reflected in syncError
+                      } finally {
+                        setAuthBusy(false);
+                      }
+                    }}
+                    className="inline-flex items-center justify-center gap-1.5 moneta-btn-secondary py-2 px-3 disabled:opacity-60"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Tarik dari Cloud
+                  </button>
+                  <button
+                    type="button"
+                    disabled={authBusy || syncStatus === 'syncing'}
+                    onClick={async () => {
+                      setAuthBusy(true);
+                      setAuthMessage(null);
+                      try {
+                        await onManualPushCloud();
+                        setAuthMessage({
+                          kind: 'ok',
+                          text: 'Data berhasil dikirim ke cloud.',
+                        });
+                      } catch {
+                        // Error already reflected in syncError
+                      } finally {
+                        setAuthBusy(false);
+                      }
+                    }}
+                    className="inline-flex items-center justify-center gap-1.5 moneta-btn-secondary py-2 px-3 disabled:opacity-60"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    Upload ke Cloud
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={onSignOutCloud}
+                  className="w-full inline-flex items-center justify-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 text-[var(--negative)] border border-red-500/25 font-semibold py-2 px-3 rounded-xl transition"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  Keluar (Kembali ke Mode Lokal)
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
+                  <strong>Opsional:</strong> login dengan akun yang sama di HP &
+                  Laptop Anda agar catatan otomatis sinkron real-time. Data
+                  teman dengan akun berbeda (atau tanpa login) tetap{' '}
+                  <strong>100% terpisah & privat</strong>.
+                </p>
+
+                <div className="grid grid-cols-2 gap-1 bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-1 rounded-xl">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode('login');
+                      setAuthMessage(null);
+                    }}
+                    className={`py-1.5 rounded-lg text-xs font-semibold transition ${
+                      authMode === 'login'
+                        ? 'bg-[var(--accent-emerald)] text-white'
+                        : 'text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    Masuk
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode('register');
+                      setAuthMessage(null);
+                    }}
+                    className={`py-1.5 rounded-lg text-xs font-semibold transition ${
+                      authMode === 'register'
+                        ? 'bg-[var(--accent-emerald)] text-white'
+                        : 'text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    Daftar Akun
+                  </button>
+                </div>
+
+                <form onSubmit={handleCloudAuthSubmit} className="space-y-2.5">
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Email (contoh: kamu@gmail.com)"
+                    className="w-full moneta-input px-3 py-2 text-xs"
+                  />
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Password (minimal 6 karakter)"
+                    className="w-full moneta-input px-3 py-2 text-xs"
+                  />
+                  <button
+                    type="submit"
+                    disabled={authBusy}
+                    className="w-full moneta-btn-primary py-2.5 px-4 disabled:opacity-60"
+                  >
+                    {authBusy
+                      ? 'Memproses...'
+                      : authMode === 'login'
+                        ? 'Masuk & Aktifkan Sync'
+                        : 'Daftar Akun Baru'}
+                  </button>
+                </form>
+              </div>
+            )}
+
+            {authMessage && (
+              <div
+                className={`text-[11px] font-medium rounded-xl px-3 py-2 border ${
+                  authMessage.kind === 'ok'
+                    ? 'text-[var(--positive)] bg-[var(--accent-emerald-soft)] border-[var(--accent-emerald)]/30'
+                    : 'text-[var(--negative)] bg-red-500/10 border-red-500/25'
+                }`}
+              >
+                {authMessage.text}
+              </div>
+            )}
+          </div>
+        </div>
+
         {/* Auto Update Card */}
         <div className="moneta-card">
           <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">

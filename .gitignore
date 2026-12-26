@@ -3,6 +3,7 @@ dist/
 dist-electron/
 release-output/
 .vercel/
+.env.local
 android/app/build/
 android/build/
 android/.gradle/
